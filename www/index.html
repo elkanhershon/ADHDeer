@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ADHdeer</title>
+<meta name="theme-color" content="#f7f4ee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ADHdeer">
+<link rel="apple-touch-icon" href="logo.png">
+<style>
+  :root{
+    --paper:#f7f4ee; --card:#ffffff; --ink:#2d2a26; --dim:#8a8378;
+    --accent:#3d6b4f; --accent-soft:#e3efe7;
+    --task:#3a6ea5; --task-bg:#e8f0f9; --task-edge:#3a6ea5;
+    --event:#3d7a4f; --event-bg:#e5f2e8; --event-edge:#3d7a4f;
+    --late:#c0392b; --late-bg:#faeae8;
+    --line:#e8e2d8; --radius:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px; line-height:1.45; min-height:100dvh;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+  }
+  header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+  header img{width:34px;height:34px}
+  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+  header .date{margin-left:auto;font-size:13px;color:var(--dim)}
+
+  /* ---- coach banner ---- */
+  #coach{
+    margin:8px 14px; padding:12px 14px; border-radius:var(--radius);
+    background:var(--accent-soft); border:1px solid #d3e4d9;
+    font-size:15px; font-weight:500; color:#2b4a37;
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  #coach .face{font-size:20px;line-height:1.2}
+
+  /* ---- add bar ---- */
+  #addBar{
+    margin:10px 14px 4px; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:10px;
+  }
+  #addBar .line1{display:flex;gap:8px}
+  #title{
+    flex:1; font-size:16px; padding:10px 12px; border:1px solid var(--line);
+    border-radius:10px; background:var(--paper); outline:none; min-width:0;
+  }
+  #title:focus{border-color:var(--accent)}
+  #addBar .line2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .chip-btn{
+    border:1px solid var(--line); background:var(--paper); color:var(--ink);
+    border-radius:999px; padding:6px 12px; font-size:13.5px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .chip-btn.on{border-color:var(--accent); background:var(--accent-soft); color:#2b4a37}
+  .chip-btn input{border:none;background:transparent;font:inherit;color:inherit;padding:0;outline:none;width:auto;max-width:110px}
+  #addBar .grow{flex:1}
+  .add-btn{
+    border:none;border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:600;cursor:pointer;
+  }
+  .add-task{background:var(--task-bg);color:var(--task)}
+  .add-event{background:var(--event-bg);color:var(--event)}
+  #lengthSel{
+    border:1px solid var(--line);background:var(--paper);border-radius:999px;
+    padding:6px 8px;font-size:13.5px;color:var(--ink);outline:none;
+  }
+  #eventHint{display:none;font-size:12.5px;color:var(--dim);margin-top:6px}
+  body.choosing-event #eventHint{display:block}
+
+  /* ---- tabs ---- */
+  nav{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    display:flex;background:var(--card);border-top:1px solid var(--line);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  nav button{
+    flex:1;border:none;background:none;padding:10px 0 8px;font-size:12px;color:var(--dim);
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;
+  }
+  nav button .ico{font-size:20px;line-height:1}
+  nav button.on{color:var(--accent)}
+  main{padding:6px 14px 0}
+
+  /* ---- calendar ---- */
+  #calHead{display:flex;align-items:center;gap:8px;padding:8px 2px}
+  #calHead h2{font-size:17px;margin:0;flex:1}
+  .nav-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:15px;cursor:pointer}
+  #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  #grid .dow{font-size:11px;color:var(--dim);text-align:center;padding:4px 0;font-weight:600}
+  .day{
+    aspect-ratio:1/1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:2px;cursor:pointer;border:1px solid transparent;position:relative;padding-top:2px;
+  }
+  .day .num{font-size:14px;font-weight:600}
+  .day.dim .num{color:#c5beb2}
+  .day.today{border-color:var(--accent)}
+  .day.sel{background:var(--accent-soft)}
+  .day .dots{display:flex;gap:2px;height:6px}
+  .day .dots i{width:5px;height:5px;border-radius:50%;display:block}
+  .day .dots i.t{background:var(--task)} .day .dots i.e{background:var(--event)}
+  .day .dots i.d{background:var(--late)}
+
+  /* ---- day list / task rows ---- */
+  h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:16px 2px 6px;font-weight:700}
+  .row{
+    display:flex;align-items:center;gap:10px;background:var(--card);
+    border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:7px;cursor:pointer;
+  }
+  .row.late{border-color:#eccac5;background:var(--late-bg)}
+  .tick{
+    width:26px;height:26px;border-radius:50%;border:2px solid var(--task-edge);background:none;
+    cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1;color:var(--task);padding:0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .tick.ev{border-color:var(--event-edge);color:var(--event);border-style:solid;background:var(--event-bg)}
+  .row.done .tick{background:var(--task-edge);color:#fff}
+  .row .txt{flex:1;min-width:0}
+  .row .txt .t{font-size:15.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row.done .txt .t{text-decoration:line-through;color:var(--dim)}
+  .row .txt .m{font-size:12.5px;color:var(--dim)}
+  .row.late .txt .m{color:var(--late);font-weight:600}
+  .row .x{border:none;background:none;color:var(--dim);font-size:16px;cursor:pointer;padding:4px;flex:0 0 auto}
+
+  .empty{color:var(--dim);text-align:center;padding:26px 10px;font-size:14.5px}
+  .empty .big{font-size:30px;display:block;margin-bottom:6px}
+
+  /* ---- edit dialog ---- */
+  #editWrap{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:flex-end;justify-content:center}
+  #editWrap.open{display:flex}
+  #edit{
+    background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:520px;
+    padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  #edit .head{display:flex;align-items:center;margin-bottom:10px}
+  #edit .head b{font-size:17px}
+  #edit .head button{margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:var(--dim)}
+  #edit .f{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  #edit label{font-size:12.5px;color:var(--dim);display:block;margin:0 0 3px 2px}
+  #edit input,#edit select{
+    font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);outline:none;
+  }
+  #edit .f .g{flex:1;min-width:110px}
+  #edit .actions{display:flex;gap:8px;margin-top:12px}
+  #edit .actions .save{flex:1;border:none;background:var(--accent);color:#fff;border-radius:10px;padding:12px;font-size:15.5px;font-weight:700;cursor:pointer}
+  #edit .actions .del{border:1px solid #eccac5;background:var(--late-bg);color:var(--late);border-radius:10px;padding:12px 14px;font-size:14.5px;font-weight:600;cursor:pointer}
+  #edit .typeSeg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  #edit .typeSeg button{flex:1;border:none;background:var(--paper);padding:9px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer}
+  #edit .typeSeg button.on{background:var(--accent-soft);color:#2b4a37}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo.png" alt="">
+  <h1>ADHdeer</h1>
+  <span class="date" id="todayLabel"></span>
+</header>
+
+<div id="coach"><span class="face" id="coachFace">🦌</span><span id="coachText"></span></div>
+
+<div id="addBar">
+  <div class="line1">
+    <input id="title" type="text" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">
+  </div>
+  <div class="line2">
+    <button class="chip-btn" id="dateChip" title="Day">📅 <span id="dateLabel">Today</span></button>
+    <button class="chip-btn" id="timeChip" title="Start time">⏰ <span id="timeLabel">No time</span></button>
+    <select id="lengthSel" title="Length">
+      <option value="15">15 min</option>
+      <option value="30" selected>30 min</option>
+      <option value="45">45 min</option>
+      <option value="60">1 hour</option>
+      <option value="90">1.5 hours</option>
+      <option value="120">2 hours</option>
+    </select>
+    <span class="grow"></span>
+    <button class="add-btn add-task" id="addTaskBtn">+ Task</button>
+    <button class="add-btn add-event" id="addEventBtn">+ Event</button>
+  </div>
+  <div id="eventHint">Events happen at a set time — pick ⏰ first, then press + Event.</div>
+</div>
+
+<main id="view"></main>
+
+<nav>
+  <button id="tabCal" class="on"><span class="ico">📅</span>Calendar</button>
+  <button id="tabTasks"><span class="ico">✅</span>Tasks</button>
+</nav>
+
+<div id="editWrap">
+  <div id="edit">
+    <div class="head"><b id="editHead">Edit</b><button id="editClose">✕</button></div>
+    <div class="f"><div class="g" style="flex:2 1 100%">
+      <label for="eTitle">What is it?</label>
+      <input id="eTitle" type="text" autocomplete="off" style="width:100%">
+    </div></div>
+    <div class="f">
+      <div class="g">
+        <label>Type</label>
+        <div class="typeSeg">
+          <button id="eTask" type="button">Task</button>
+          <button id="eEvent" type="button">Event</button>
+        </div>
+      </div>
+    </div>
+    <div class="f">
+      <div class="g"><label for="eDate">Day</label><input id="eDate" type="date"></div>
+      <div class="g"><label for="eTime">Start time</label><input id="eTime" type="time"></div>
+      <div class="g"><label for="eLen">Length</label>
+        <select id="eLen" style="width:100%">
+          <option value="15">15 min</option><option value="30">30 min</option>
+          <option value="45">45 min</option><option value="60">1 hour</option>
+          <option value="90">1.5 hours</option><option value="120">2 hours</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="del" id="editDel">Delete</button>
+      <button class="save" id="editSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* ================= tiny helpers ================= */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const dateKey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const keyToDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const todayKey = () => dateKey(new Date());
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
+const fromMin = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
+const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmtDay = k => { const d = keyToDate(k); const diff = Math.round((d - keyToDate(todayKey())) / 86400000);
+  if (diff === 0) return "Today"; if (diff === 1) return "Tomorrow"; if (diff === -1) return "Yesterday";
+  return DOW[(d.getDay() + 6) % 7] + " " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3); };
+
+/* ================= data ================= */
+const KEY = "ADHDeerItems";
+let items = [];
+try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { items = []; }
+const save = () => { localStorage.setItem(KEY, JSON.stringify(items)); scheduleNotifications(); render(); };
+const itemsFor = k => items.filter(i => i.date === k);
+const isOverdue = i => i.type === "task" && !i.done && i.date < todayKey();
+const sortKey = i => (i.time != null ? toMin(i.time) : 24 * 60 + 1);
+const notifIds = () => JSON.parse(localStorage.getItem("ADHDeerSchedIds") || "[]");
+
+/* ================= coach ================= */
+function coachMessage() {
+  const tk = todayKey();
+  const todays = itemsFor(tk).filter(i => i.type === "task");
+  const done = todays.filter(i => i.done).length;
+  const left = todays.filter(i => !i.done).sort((a, b) => sortKey(a) - sortKey(b));
+  const overdue = items.filter(isOverdue);
+  const h = new Date().getHours();
+  if (overdue.length) return { face: "👀", text: "You've got " + overdue.length + " overdue — deal with \u201C" + overdue[0].title + "\u201D or reschedule it. No guilt, just movement." };
+  if (todays.length === 0) {
+    if (h < 12) return { face: "🌅", text: "Morning. Blank page — add one task, even a tiny one. Momentum beats motivation." };
+    return { face: "📝", text: "Nothing planned yet. Add what needs doing today — two minutes now saves the whole day." };
+  }
+  if (left.length === 0) return { face: "🎉", text: "All " + done + " done today. That's a real win — rest easy." };
+  if (done === 0 && h < 11) return { face: "🌅", text: left.length + " task" + (left.length > 1 ? "s" : "") + " today. First up: \u201C" + left[0].title + "\u201D. Start there." };
+  if (done === 0) return { face: "🎯", text: left.length + " to do, none done yet. Start \u201C" + left[0].title + "\u201D — just for five minutes." };
+  if (left.length === 1) return { face: "🔥", text: done + " down, one left: \u201C" + left[0].title + "\u201D. Finish strong." };
+  return { face: "💪", text: done + " done, " + left.length + " to go. Next: \u201C" + left[0].title + "\u201D." };
+}
+function renderCoach() {
+  const m = coachMessage();
+  $("coachFace").textContent = m.face;
+  $("coachText").textContent = m.text;
+  $("todayLabel").textContent = fmtDay(todayKey());
+}
+
+/* ================= add bar ================= */
+let addDate = todayKey();
+let addTime = null;
+const isToday = () => addDate === todayKey();
+function renderAddBar() {
+  $("dateLabel").textContent = isToday() ? "Today" : fmtDay(addDate);
+  $("timeLabel").textContent = addTime || "No time";
+  $("timeChip").classList.toggle("on", !!addTime);
+  $("dateChip").classList.toggle("on", !isToday());
+  document.body.classList.toggle("choosing-event", false);
+}
+$("dateChip").onclick = () => {
+  const inp = document.createElement("input");
+  inp.type = "date"; inp.value = addDate;
+  inp.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;padding:10px;border-radius:10px;border:1px solid #ccc;font-size:16px";
+  document.body.appendChild(inp); inp.focus(); inp.showPicker && inp.showPicker();
+  inp.onchange = () => { if (inp.value) { addDate = inp.value; renderAddBar(); } inp.remove(); };
+  inp.onblur = () => setTimeout(() => inp.remove(), 150);
+};
+$("timeChip").onclick = () => {
+  const inp = document.createElement("input");
+  inp.type = "time"; inp.value = addTime || "09:00";
+  inp.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;padding:10px;border-radius:10px;border:1px solid #ccc;font-size:16px";
+  document.body.appendChild(inp); inp.focus(); inp.showPicker && inp.showPicker();
+  inp.onchange = () => { addTime = inp.value || null; renderAddBar(); inp.remove(); };
+  inp.onblur = () => setTimeout(() => inp.remove(), 150);
+};
+function addItem(type) {
+  const title = $("title").value.trim();
+  if (!title) { $("title").focus(); return; }
+  if (type === "event" && !addTime) {
+    $("timeChip").click();
+    document.body.classList.add("choosing-event");
+    $("eventHint").textContent = "Events happen at a set time — pick ⏰ first, then press + Event again.";
+    return;
+  }
+  items.push({
+    id: uid(), type, title,
+    date: addDate, time: addTime,
+    dur: parseInt($("lengthSel").value, 10) || 30,
+    done: false, created: Date.now()
+  });
+  $("title").value = "";
+  addTime = null; if (!isToday()) { /* keep the chosen day */ }
+  renderAddBar();
+  firstRunPermission();
+  save();
+  if (type === "task") toast("Added. " + (isToday() ? "Get after it." : "Planned for " + fmtDay(addDate) + "."));
+  else toast("Event on " + fmtDay(addDate) + (addTime ? " at " + addTime : "") + ".");
+}
+$("addTaskBtn").onclick = () => addItem("task");
+$("addEventBtn").onclick = () => addItem("event");
+$("title").addEventListener("keydown", e => { if (e.key === "Enter") addItem("task"); });
+
+/* ================= toast ================= */
+let toastTimer = null;
+function toast(msg) {
+  let el = $("toast");
+  if (!el) { el = document.createElement("div"); el.id = "toast";
+    el.style.cssText = "position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2d2a26;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:99;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis";
+    document.body.appendChild(el); }
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = "none", 2600);
+}
+
+/* ================= tabs ================= */
+let tab = "cal";
+$("tabCal").onclick = () => { tab = "cal"; setTab(); };
+$("tabTasks").onclick = () => { tab = "tasks"; setTab(); };
+function setTab() {
+  $("tabCal").classList.toggle("on", tab === "cal");
+  $("tabTasks").classList.toggle("on", tab === "tasks");
+  render();
+}
+
+/* ================= calendar view ================= */
+let calMonth = new Date(); calMonth.setDate(1);
+let selDay = todayKey();
+
+function renderCalendar() {
+  const v = $("view");
+  let head = $("calHead");
+  if (!head) {
+    head = document.createElement("div"); head.id = "calHead";
+    v.parentNode.insertBefore(head, v);
+  }
+  head.style.display = "flex";
+  head.innerHTML =
+    '<button class="nav-btn" id="calPrev">‹</button>' +
+    '<h2>' + MONTHS[calMonth.getMonth()] + " " + calMonth.getFullYear() + '</h2>' +
+    '<button class="nav-btn" id="calToday">Today</button>' +
+    '<button class="nav-btn" id="calNext">›</button>';
+  $("calPrev").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); };
+  $("calNext").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCalendar(); };
+  $("calToday").onclick = () => { calMonth = new Date(); calMonth.setDate(1); selDay = todayKey(); renderCalendar(); };
+
+  let grid = $("grid");
+  if (!grid) { grid = document.createElement("div"); grid.id = "grid"; head.after(grid); }
+  let html = DOW.map(d => '<div class="dow">' + d + '</div>').join("");
+  const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
+  const lead = (first.getDay() + 6) % 7; // Monday-first
+  const daysIn = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
+  for (let i = 0; i < lead; i++) html += "<div></div>";
+  for (let d = 1; d <= daysIn; d++) {
+    const dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), d);
+    const k = dateKey(dt);
+    const list = itemsFor(k);
+    const late = list.filter(isOverdue).length;
+    const tasks = list.filter(i => i.type === "task" && !isOverdue(i)).length;
+    const events = list.filter(i => i.type === "event").length;
+    let dots = "";
+    for (let j = 0; j < Math.min(late, 2); j++) dots += '<i class="d"></i>';
+    for (let j = 0; j < Math.min(tasks, 3 - dots.length / 22); j++) dots += '<i class="t"></i>';
+    for (let j = 0; j < Math.min(events, 2); j++) dots += '<i class="e"></i>';
+    html += '<div class="day' + (k === todayKey() ? " today" : "") + (k === selDay ? " sel" : "") +
+      (dt < keyToDate(todayKey()) ? " dim" : "") + '" data-k="' + k + '">' +
+      '<span class="num">' + d + '</span><span class="dots">' + dots + '</span></div>';
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll(".day").forEach(el => el.onclick = () => { selDay = el.dataset.k; renderCalendar(); });
+
+  const rows = itemsFor(selDay).sort((a, b) => sortKey(a) - sortKey(b));
+  let out = '<h3 class="sec">' + fmtDay(selDay) + (itemsFor(selDay).length ? " — " + itemsFor(selDay).length : "") + '</h3>';
+  out += rows.length ? rows.map(rowHTML).join("") :
+    '<p class="empty"><span class="big">🌙</span>Nothing on this day.</p>';
+  v.innerHTML = out;
+  wireRows(v);
+}
+
+/* ================= tasks view ================= */
+function renderTasks() {
+  const head = $("calHead"); if (head) head.style.display = "none";
+  const tk = todayKey();
+  const overdue = items.filter(isOverdue).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sortKey(a) - sortKey(b));
+  const todays = itemsFor(tk).sort((a, b) => sortKey(a) - sortKey(b));
+  const upcoming = items.filter(i => i.date > tk && !i.done && i.date <= dateKey(addDays(new Date(), 14)))
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sortKey(a) - sortKey(b));
+  let out = "";
+  if (overdue.length) out += '<h3 class="sec">Overdue — ' + overdue.length + '</h3>' + overdue.map(rowHTML).join("");
+  out += '<h3 class="sec">Today</h3>';
+  out += todays.length ? todays.map(rowHTML).join("") :
+    '<p class="empty"><span class="big">🦌</span>Nothing for today yet.<br>Add a task above — even a small one.</p>';
+  if (upcoming.length) out += '<h3 class="sec">Coming up</h3>' + upcoming.map(rowHTML).join("");
+  $("view").innerHTML = out;
+  wireRows($("view"));
+}
+
+/* ================= rows ================= */
+function rowHTML(i) {
+  const late = isOverdue(i);
+  const when = i.type === "event"
+    ? fmtDay(i.date) + " · " + (i.time || "") + " (" + i.dur + " min)"
+    : (i.time ? fmtDay(i.date) + " · " + i.time + " (" + i.dur + " min)"
+              : fmtDay(i.date) + (late ? " · overdue" : " · no time yet"));
+  const tick = i.type === "task"
+    ? '<button class="tick' + (i.done ? "" : "") + '" data-tick="' + i.id + '" aria-label="Done">' + (i.done ? "✓" : "") + '</button>'
+    : '<span class="tick ev">🗓</span>';
+  return '<div class="row' + (i.done ? " done" : "") + (late ? " late" : "") + '" data-open="' + i.id + '">' +
+    tick + '<div class="txt"><div class="t">' + esc(i.title) + '</div><div class="m">' + when + '</div></div>' +
+    '<button class="x" data-del="' + i.id + '" aria-label="Delete">✕</button></div>';
+}
+function wireRows(scope) {
+  scope.querySelectorAll("[data-tick]").forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    const it = items.find(x => x.id === el.dataset.tick);
+    if (!it) return;
+    it.done = !it.done; save();
+    if (it.done) {
+      const left = itemsFor(todayKey()).filter(x => x.type === "task" && !x.done).length;
+      toast(left === 0 ? "All done today. Legend. 🦌" : "Nice. " + left + " to go.");
+    }
+  });
+  scope.querySelectorAll("[data-del]").forEach(el => el.onclick = e => {
+    e.stopPropagation();
+    items = items.filter(x => x.id !== el.dataset.del); save();
+  });
+  scope.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openEdit(el.dataset.open));
+}
+
+/* ================= edit ================= */
+let editId = null, editType = "task";
+function openEdit(id) {
+  const it = items.find(x => x.id === id); if (!it) return;
+  editId = id; editType = it.type;
+  $("eTitle").value = it.title;
+  $("eDate").value = it.date;
+  $("eTime").value = it.time || "";
+  $("eLen").value = String(it.dur);
+  setEditType(editType);
+  $("editWrap").classList.add("open");
+}
+function setEditType(t) {
+  editType = t;
+  $("eTask").classList.toggle("on", t === "task");
+  $("eEvent").classList.toggle("on", t === "event");
+}
+$("eTask").onclick = () => setEditType("task");
+$("eEvent").onclick = () => setEditType("event");
+$("editClose").onclick = () => $("editWrap").classList.remove("open");
+$("editWrap").onclick = e => { if (e.target === $("editWrap")) $("editWrap").classList.remove("open"); };
+$("editDel").onclick = () => {
+  items = items.filter(x => x.id !== editId);
+  $("editWrap").classList.remove("open");
+  save(); toast("Deleted.");
+};
+$("editSave").onclick = () => {
+  const it = items.find(x => x.id === editId); if (!it) { $("editWrap").classList.remove("open"); return; }
+  const title = $("eTitle").value.trim();
+  if (!title) { $("eTitle").focus(); return; }
+  if (editType === "event" && !$("eTime").value) { $("eTime").focus(); toast("Events need a start time."); return; }
+  it.title = title; it.type = editType;
+  it.date = $("eDate").value || todayKey();
+  it.time = $("eTime").value || null;
+  it.dur = parseInt($("eLen").value, 10) || 30;
+  if (it.type === "task" && it.date < todayKey()) it.done = false;
+  $("editWrap").classList.remove("open");
+  save(); toast("Saved.");
+};
+
+/* ================= notifications ================= */
+function capNotif() {
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+}
+async function firstRunPermission() {
+  const P = capNotif();
+  if (!P) return;
+  try {
+    const st = await P.checkPermissions();
+    if (st.display !== "granted") await P.requestPermissions();
+    scheduleNotifications();
+  } catch (e) { /* stay silent — coach banner still works */ }
+}
+function notifId(d, morning) {
+  return Number(dateKey(d).replace(/-/g, "")) * 10 + (morning ? 1 : 2);
+}
+function morningText(k) {
+  const overdue = items.filter(x => isOverdue(x)).length;
+  const tasks = itemsFor(k).filter(i => i.type === "task" && !i.done);
+  if (!tasks.length) return "Nothing planned for today yet. Open ADHdeer and add what needs doing — two minutes now saves the whole day." + (overdue ? " And you have " + overdue + " overdue." : "");
+  const first = tasks.sort((a, b) => sortKey(a) - sortKey(b))[0];
+  return "You have " + tasks.length + " task" + (tasks.length > 1 ? "s" : "") + " today" +
+    (overdue ? " (plus " + overdue + " overdue)" : "") + '. First up: \u201C' + first.title + '\u201D. Open ADHdeer and get moving.';
+}
+function eveningText(k) {
+  const todays = itemsFor(k).filter(i => i.type === "task");
+  const done = todays.filter(i => i.done).length;
+  const left = todays.filter(i => !i.done);
+  if (!todays.length) return "Today ended up unplanned. Open ADHdeer and add 2–3 tasks for tomorrow — future you will be grateful.";
+  if (!left.length) return "All " + done + " done today. That's a win — rest well. 🦌";
+  return done + " done, " + left.length + " to go: \u201C" + left.sort((a, b) => sortKey(a) - sortKey(b))[0].title + "\u201D is still waiting. Ten minutes tonight?";
+}
+async function scheduleNotifications() {
+  const P = capNotif();
+  if (!P) return;
+  try {
+    const st = await P.checkPermissions();
+    if (st.display !== "granted") return;
+    const old = notifIds();
+    if (old.length) await P.cancel({ notifications: old.map(id => ({ id })) });
+    const list = [];
+    const now = new Date();
+    for (let off = 0; off < 7; off++) {
+      const d = addDays(now, off);
+      const k = dateKey(d);
+      const mk = (hour, minute, morning) => {
+        if (off === 0 && now.getHours() >= hour) return;
+        list.push({
+          id: notifId(d, morning),
+          title: morning ? "🦌 Morning kick-off" : "🦌 Evening check-in",
+          body: morning ? morningText(k) : eveningText(k),
+          schedule: { on: { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour, minute } }
+        });
+      };
+      mk(8, 0, true);   // morning kick-off 08:00
+      mk(20, 0, false); // evening check-in 20:00
+    }
+    if (list.length) { await P.schedule({ notifications: list }); localStorage.setItem("ADHDeerSchedIds", JSON.stringify(list.map(n => n.id))); }
+  } catch (e) { /* notifications are best-effort */ }
+}
+
+/* ================= render + boot ================= */
+function render() {
+  renderCoach();
+  if (tab === "cal") renderCalendar(); else renderTasks();
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { renderAddBar(); render(); }
+});
+$("addBar").addEventListener("click", firstRunPermission, { once: true });
+renderAddBar(); render(); scheduleNotifications();
+})();
+</script>
+</body>
+</html>
