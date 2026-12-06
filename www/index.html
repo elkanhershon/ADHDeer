@@ -1,578 +1,1081 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ee" id="metaTheme">
+<meta name="color-scheme" content="light dark">
 <title>ADHdeer</title>
-<meta name="theme-color" content="#f7f4ee">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="ADHdeer">
-<link rel="apple-touch-icon" href="logo.png">
 <style>
   :root{
-    --paper:#f7f4ee; --card:#ffffff; --ink:#2d2a26; --dim:#8a8378;
-    --accent:#3d6b4f; --accent-soft:#e3efe7;
-    --task:#3a6ea5; --task-bg:#e8f0f9; --task-edge:#3a6ea5;
-    --event:#3d7a4f; --event-bg:#e5f2e8; --event-edge:#3d7a4f;
-    --late:#c0392b; --late-bg:#faeae8;
-    --line:#e8e2d8; --radius:14px;
+    --paper:#f6f4ee; --card:#fffdf8; --ink:#2c2a26; --mut:#8a857c;
+    --line:#e5e0d5; --grid:#efeadd; --shadow:0 2px 10px rgba(60,55,40,.07);
+    --accent:#3d7a4f; --accent-bg:#eef3ee; --accent-ink:#ffffff;
+    --ok:#3d7a4f; --evt:#2e6e8e;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
+  body.dark{
+    --paper:#17191c; --card:#212429; --ink:#ece9e2; --mut:#9aa0a8;
+    --line:#32363c; --grid:#26292e; --shadow:0 2px 10px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
   body{
     background:var(--paper); color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    font-size:16px; line-height:1.45; min-height:100dvh;
-    padding-bottom:calc(76px + env(safe-area-inset-bottom));
+    font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    padding:0 16px calc(18px + env(safe-area-inset-bottom));
+    overflow-x:hidden; max-width:720px; margin:0 auto;
   }
-  header{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
-  header img{width:34px;height:34px}
-  header h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
-  header .date{margin-left:auto;font-size:13px;color:var(--dim)}
-
-  /* ---- coach banner ---- */
+  .ic{width:18px; height:18px; flex:0 0 auto; shape-rendering:crispEdges; fill:currentColor;}
+  button{font:inherit; color:inherit; background:none; border:0; cursor:pointer;}
+  input,select,textarea{font:inherit; color:var(--ink);}
+  header{
+    display:flex; align-items:center; gap:10px;
+    padding:calc(14px + env(safe-area-inset-top)) 2px 8px;
+  }
+  header img{width:34px; height:34px;}
+  header h1{font-size:20px; margin:0; font-weight:700; letter-spacing:.2px; flex:1;}
+  .hbtn{
+    width:36px; height:36px; border-radius:10px; display:flex;
+    align-items:center; justify-content:center; color:var(--mut); background:var(--card);
+    border:1px solid var(--line);
+  }
+  .hbtn:active{background:var(--accent-bg);}
   #coach{
-    margin:8px 14px; padding:12px 14px; border-radius:var(--radius);
-    background:var(--accent-soft); border:1px solid #d3e4d9;
-    font-size:15px; font-weight:500; color:#2b4a37;
     display:flex; gap:10px; align-items:flex-start;
+    background:var(--accent-bg); border:1px solid var(--line);
+    border-radius:14px; padding:12px 14px; margin:4px 0 12px; box-shadow:var(--shadow);
   }
-  #coach .face{font-size:20px;line-height:1.2}
-
-  /* ---- add bar ---- */
-  #addBar{
-    margin:10px 14px 4px; background:var(--card); border:1px solid var(--line);
-    border-radius:var(--radius); padding:10px;
+  #coach .ic{width:20px; height:20px; color:var(--accent); margin-top:1px;}
+  #coachTxt{flex:1; font-size:14.5px;}
+  #coachTxt b{color:var(--accent);}
+  #addCard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:10px; box-shadow:var(--shadow); margin-bottom:12px;
   }
-  #addBar .line1{display:flex;gap:8px}
-  #title{
-    flex:1; font-size:16px; padding:10px 12px; border:1px solid var(--line);
-    border-radius:10px; background:var(--paper); outline:none; min-width:0;
+  #addRow1{display:flex; gap:8px;}
+  #addInput{
+    flex:1; min-width:0; border:1px solid var(--line); border-radius:10px;
+    background:var(--paper); padding:10px 12px; outline:none;
   }
-  #title:focus{border-color:var(--accent)}
-  #addBar .line2{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
-  .chip-btn{
-    border:1px solid var(--line); background:var(--paper); color:var(--ink);
-    border-radius:999px; padding:6px 12px; font-size:13.5px; cursor:pointer;
-    display:inline-flex; align-items:center; gap:5px;
+  #addInput:focus{border-color:var(--accent);}
+  #addBtn{
+    background:var(--accent); color:var(--accent-ink); border-radius:10px;
+    width:44px; display:flex; align-items:center; justify-content:center;
   }
-  .chip-btn.on{border-color:var(--accent); background:var(--accent-soft); color:#2b4a37}
-  .chip-btn input{border:none;background:transparent;font:inherit;color:inherit;padding:0;outline:none;width:auto;max-width:110px}
-  #addBar .grow{flex:1}
-  .add-btn{
-    border:none;border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:600;cursor:pointer;
+  #addBtn .ic{width:20px; height:20px;}
+  #addRow2{display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;}
+  .chip{
+    border:1px solid var(--line); border-radius:999px; padding:6px 12px;
+    display:flex; align-items:center; gap:6px; font-size:13px; color:var(--mut); background:var(--paper);
   }
-  .add-task{background:var(--task-bg);color:var(--task)}
-  .add-event{background:var(--event-bg);color:var(--event)}
-  #lengthSel{
-    border:1px solid var(--line);background:var(--paper);border-radius:999px;
-    padding:6px 8px;font-size:13.5px;color:var(--ink);outline:none;
+  .chip.on{background:var(--accent-bg); border-color:var(--accent); color:var(--accent); font-weight:600;}
+  .chip .ic{width:14px; height:14px;}
+  #addTime,#addDur{
+    border:1px solid var(--line); border-radius:999px; background:var(--paper);
+    padding:6px 10px; font-size:13px; outline:none;
   }
-  #eventHint{display:none;font-size:12.5px;color:var(--dim);margin-top:6px}
-  body.choosing-event #eventHint{display:block}
-
-  /* ---- tabs ---- */
-  nav{
-    position:fixed;bottom:0;left:0;right:0;z-index:30;
-    display:flex;background:var(--card);border-top:1px solid var(--line);
-    padding-bottom:env(safe-area-inset-bottom);
+  body.dark #addTime::-webkit-calendar-picker-indicator{filter:invert(1);}
+  #organiseHint{font-size:12px; color:var(--mut); margin-top:6px; display:flex; gap:5px; align-items:center;}
+  #organiseHint .ic{width:13px; height:13px; color:var(--accent);}
+  #viewBar{display:flex; align-items:center; gap:6px; margin-bottom:8px;}
+  .nbtn{
+    width:32px; height:32px; border-radius:9px; border:1px solid var(--line);
+    background:var(--card); display:flex; align-items:center; justify-content:center; color:var(--mut);
   }
-  nav button{
-    flex:1;border:none;background:none;padding:10px 0 8px;font-size:12px;color:var(--dim);
-    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;
+  .nbtn .ic{width:16px; height:16px;}
+  #viewTitle{flex:1; text-align:center; font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #viewSeg{display:flex; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:2px; margin-bottom:10px;}
+  #viewSeg button{
+    flex:1; padding:7px 0; border-radius:9px; font-size:13px; color:var(--mut); font-weight:600;
   }
-  nav button .ico{font-size:20px;line-height:1}
-  nav button.on{color:var(--accent)}
-  main{padding:6px 14px 0}
-
-  /* ---- calendar ---- */
-  #calHead{display:flex;align-items:center;gap:8px;padding:8px 2px}
-  #calHead h2{font-size:17px;margin:0;flex:1}
-  .nav-btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;font-size:15px;cursor:pointer}
-  #grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-  #grid .dow{font-size:11px;color:var(--dim);text-align:center;padding:4px 0;font-weight:600}
-  .day{
-    aspect-ratio:1/1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:2px;cursor:pointer;border:1px solid transparent;position:relative;padding-top:2px;
+  #viewSeg button.on{background:var(--accent); color:var(--accent-ink);}
+  #gridWrap{
+    overflow:auto; max-height:62vh; border:1px solid var(--line);
+    border-radius:14px; background:var(--card); box-shadow:var(--shadow);
+    -webkit-overflow-scrolling:touch;
   }
-  .day .num{font-size:14px;font-weight:600}
-  .day.dim .num{color:#c5beb2}
-  .day.today{border-color:var(--accent)}
-  .day.sel{background:var(--accent-soft)}
-  .day .dots{display:flex;gap:2px;height:6px}
-  .day .dots i{width:5px;height:5px;border-radius:50%;display:block}
-  .day .dots i.t{background:var(--task)} .day .dots i.e{background:var(--event)}
-  .day .dots i.d{background:var(--late)}
-
-  /* ---- day list / task rows ---- */
-  h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--dim);margin:16px 2px 6px;font-weight:700}
-  .row{
-    display:flex;align-items:center;gap:10px;background:var(--card);
-    border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;margin-bottom:7px;cursor:pointer;
+  .tg{display:flex; min-width:100%;}
+  .tg-gutter{width:46px; flex:0 0 auto; position:relative;}
+  .tg-gutter span{
+    position:absolute; right:6px; font-size:10.5px; color:var(--mut);
+    transform:translateY(-7px); display:block;
   }
-  .row.late{border-color:#eccac5;background:var(--late-bg)}
-  .tick{
-    width:26px;height:26px;border-radius:50%;border:2px solid var(--task-edge);background:none;
-    cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1;color:var(--task);padding:0;
-    display:flex;align-items:center;justify-content:center;
+  .tg-col{flex:1; min-width:0; position:relative; border-left:1px solid var(--grid);}
+  .tg-col.today{background:var(--accent-bg);}
+  .tg-hour{position:absolute; left:0; right:0; border-top:1px solid var(--grid);}
+  .tg-head{
+    display:flex; position:sticky; top:0; z-index:5; background:var(--card);
+    border-bottom:1px solid var(--line);
   }
-  .tick.ev{border-color:var(--event-edge);color:var(--event);border-style:solid;background:var(--event-bg)}
-  .row.done .tick{background:var(--task-edge);color:#fff}
-  .row .txt{flex:1;min-width:0}
-  .row .txt .t{font-size:15.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .row.done .txt .t{text-decoration:line-through;color:var(--dim)}
-  .row .txt .m{font-size:12.5px;color:var(--dim)}
-  .row.late .txt .m{color:var(--late);font-weight:600}
-  .row .x{border:none;background:none;color:var(--dim);font-size:16px;cursor:pointer;padding:4px;flex:0 0 auto}
-
-  .empty{color:var(--dim);text-align:center;padding:26px 10px;font-size:14.5px}
-  .empty .big{font-size:30px;display:block;margin-bottom:6px}
-
-  /* ---- edit dialog ---- */
-  #editWrap{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:none;align-items:flex-end;justify-content:center}
-  #editWrap.open{display:flex}
-  #edit{
-    background:var(--card);border-radius:18px 18px 0 0;width:100%;max-width:520px;
-    padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  .tg-head .hg{width:46px; flex:0 0 auto;}
+  .tg-head .hc{
+    flex:1; min-width:0; text-align:center; padding:8px 2px; border-left:1px solid var(--grid);
   }
-  #edit .head{display:flex;align-items:center;margin-bottom:10px}
-  #edit .head b{font-size:17px}
-  #edit .head button{margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:var(--dim)}
-  #edit .f{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-  #edit label{font-size:12.5px;color:var(--dim);display:block;margin:0 0 3px 2px}
-  #edit input,#edit select{
-    font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);outline:none;
+  .tg-head .hc .dn{font-size:10.5px; color:var(--mut); text-transform:uppercase; letter-spacing:.5px;}
+  .tg-head .hc .dd{font-size:16px; font-weight:700;}
+  .tg-head .hc.today .dd{color:var(--accent);}
+  .tg-head .hc.today{box-shadow:inset 0 -2px 0 var(--accent);}
+  .blk{
+    position:absolute; left:3px; right:3px; border-radius:8px; overflow:hidden;
+    background:var(--accent-bg); border:1.5px solid var(--accent);
+    color:var(--ink); font-size:11.5px; padding:3px 6px; cursor:pointer;
   }
-  #edit .f .g{flex:1;min-width:110px}
-  #edit .actions{display:flex;gap:8px;margin-top:12px}
-  #edit .actions .save{flex:1;border:none;background:var(--accent);color:#fff;border-radius:10px;padding:12px;font-size:15.5px;font-weight:700;cursor:pointer}
-  #edit .actions .del{border:1px solid #eccac5;background:var(--late-bg);color:var(--late);border-radius:10px;padding:12px 14px;font-size:14.5px;font-weight:600;cursor:pointer}
-  #edit .typeSeg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-  #edit .typeSeg button{flex:1;border:none;background:var(--paper);padding:9px;font-size:14px;font-weight:600;color:var(--dim);cursor:pointer}
-  #edit .typeSeg button.on{background:var(--accent-soft);color:#2b4a37}
+  .blk.evt{background:transparent; border-color:var(--evt);}
+  .blk .bt{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .blk .bm{color:var(--mut); font-size:10.5px; white-space:nowrap;}
+  .blk .btag{position:absolute; top:2px; right:2px; opacity:.75;}
+  .blk .btag .ic{width:11px; height:11px;}
+  .nowline{position:absolute; left:0; right:0; height:0; border-top:2px solid #d05a4e; z-index:3; pointer-events:none;}
+  .nowline::before{content:""; position:absolute; left:-1px; top:-4px; width:7px; height:7px; background:#d05a4e; border-radius:50%;}
+  #monthWrap{border:1px solid var(--line); border-radius:14px; background:var(--card); padding:10px; box-shadow:var(--shadow);}
+  .m-head{display:grid; grid-template-columns:repeat(7,1fr); text-align:center; font-size:10.5px; color:var(--mut); text-transform:uppercase; margin-bottom:4px; letter-spacing:.5px;}
+  .m-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px;}
+  .m-cell{
+    min-height:52px; border-radius:9px; border:1px solid transparent; padding:3px 4px;
+    text-align:left; font-size:11px; position:relative;
+  }
+  .m-cell .dnum{font-weight:700; font-size:12.5px;}
+  .m-cell.out{opacity:.35;}
+  .m-cell.today{border-color:var(--accent);}
+  .m-cell.sel{background:var(--accent-bg); border-color:var(--accent);}
+  .m-ev{display:flex; align-items:center; gap:3px; margin-top:2px; font-size:9.5px; color:var(--mut); white-space:nowrap; overflow:hidden;}
+  .m-ev .dot{width:6px; height:6px; border-radius:2px; background:var(--accent); flex:0 0 auto;}
+  .m-ev.evt .dot{background:var(--evt);}
+  #lists{margin-top:14px;}
+  .sec-h{display:flex; align-items:center; gap:8px; margin:14px 2px 6px; font-size:12px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--mut);}
+  .sec-h .reorg{
+    margin-left:auto; display:flex; align-items:center; gap:5px; font-size:12px;
+    color:var(--accent); text-transform:none; letter-spacing:0; font-weight:600;
+    border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 10px;
+  }
+  .sec-h .reorg .ic{width:13px; height:13px;}
+  .trow{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:6px;
+    box-shadow:var(--shadow); cursor:pointer;
+  }
+  .trow .tick{
+    width:26px; height:26px; border-radius:8px; border:1.5px solid var(--accent);
+    display:flex; align-items:center; justify-content:center; color:var(--accent); flex:0 0 auto;
+  }
+  .trow .tick.done{background:var(--accent); color:var(--accent-ink);}
+  .trow .tick .ic{width:14px; height:14px;}
+  .trow .tmain{flex:1; min-width:0;}
+  .trow .tt{font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .trow.done .tt{text-decoration:line-through; color:var(--mut);}
+  .trow .tm{font-size:12px; color:var(--mut); display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  .trow .tm .ic{width:12px; height:12px;}
+  .trow .badge{
+    font-size:10px; font-weight:700; color:var(--accent); border:1px solid var(--accent);
+    border-radius:999px; padding:1px 6px; letter-spacing:.3px;
+  }
+  .trow .evic{color:var(--evt); border-color:var(--evt);}
+  .trow .chev{color:var(--mut);}
+  .empty{color:var(--mut); font-size:13.5px; padding:6px 4px 2px;}
+  .wrap{position:fixed; inset:0; z-index:40; display:none;}
+  .wrap.open{display:block;}
+  .wrap .bg{position:absolute; inset:0; background:rgba(20,18,12,.45);}
+  .sheet{
+    position:absolute; left:0; right:0; bottom:0; background:var(--paper);
+    border-radius:18px 18px 0 0; padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+    max-height:88vh; overflow:auto; box-shadow:0 -6px 30px rgba(0,0,0,.25);
+  }
+  .sheet h2{margin:0 0 12px; font-size:17px; display:flex; align-items:center; gap:8px;}
+  .sheet h2 .ic{width:18px; height:18px; color:var(--accent);}
+  .frow{margin-bottom:12px;}
+  .frow label{display:block; font-size:12px; font-weight:700; color:var(--mut); text-transform:uppercase; letter-spacing:.5px; margin-bottom:5px;}
+  .fin{
+    width:100%; border:1px solid var(--line); border-radius:10px; background:var(--card);
+    padding:10px 12px; outline:none;
+  }
+  .fin:focus{border-color:var(--accent);}
+  .f2{display:flex; gap:8px;}
+  .f2 .fin{flex:1; min-width:0;}
+  .seg{display:flex; background:var(--card); border:1px solid var(--line); border-radius:11px; padding:2px;}
+  .seg button{flex:1; padding:8px 0; border-radius:9px; font-size:13px; color:var(--mut); font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px;}
+  .seg button.on{background:var(--accent); color:var(--accent-ink);}
+  .seg button .ic{width:14px; height:14px;}
+  #swatches{display:flex; gap:10px; flex-wrap:wrap;}
+  #swatches button, #suSwatches button{width:34px; height:34px; border-radius:50%; border:2px solid transparent;}
+  #swatches button.on, #suSwatches button.on{border-color:var(--ink);}
+  .srow{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:8px;
+  }
+  .srow .ic{color:var(--accent); width:18px; height:18px;}
+  .srow .sl{flex:1; font-weight:600;}
+  .srow .sl small{display:block; font-weight:400; color:var(--mut); font-size:12px;}
+  .sw{width:46px; height:26px; border-radius:999px; background:var(--line); position:relative; transition:background .15s; flex:0 0 auto;}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:var(--card); transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.25);}
+  .sw.on{background:var(--accent);}
+  .sw.on::after{left:23px;}
+  .stime{border:1px solid var(--line); border-radius:9px; background:var(--paper); padding:6px 8px; font-size:14px;}
+  .sheet .actions{display:flex; gap:8px; margin-top:14px;}
+  .btn{
+    flex:1; padding:12px; border-radius:12px; font-weight:700; font-size:14.5px;
+    border:1px solid var(--line); background:var(--card); text-align:center;
+    display:flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:transparent;}
+  .btn.danger{color:#c0392b;}
+  body.dark .btn.danger{color:#e57368;}
+  .btn .ic{width:15px; height:15px;}
+  #setupWrap{position:fixed; inset:0; z-index:60; background:var(--paper); display:none; overflow:auto;}
+  #setupWrap.open{display:block;}
+  #setupCard{max-width:460px; margin:0 auto; padding:calc(48px + env(safe-area-inset-top)) 24px 40px;}
+  #setupCard .logo-big{width:64px; height:64px; display:block; margin:0 auto 14px;}
+  #setupCard h2{text-align:center; font-size:22px; margin:0 0 6px;}
+  #setupCard .sub{text-align:center; color:var(--mut); font-size:14px; margin-bottom:22px;}
+  .setup-step{display:none;}
+  .setup-step.on{display:block;}
+  .os{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left;
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:14px; margin-bottom:10px; font-size:15px; font-weight:600;
+  }
+  .os.on{border-color:var(--accent); background:var(--accent-bg);}
+  .os .ic{width:20px; height:20px; color:var(--accent);}
+  .os small{display:block; font-weight:400; color:var(--mut); font-size:12.5px; margin-top:2px;}
+  .setup-dots{display:flex; gap:6px; justify-content:center; margin:18px 0 10px;}
+  .setup-dots span{width:7px; height:7px; border-radius:50%; background:var(--line);}
+  .setup-dots span.on{background:var(--accent);}
+  #toast{
+    position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:999px;
+    font-size:13.5px; opacity:0; transition:all .25s; z-index:80; pointer-events:none; max-width:88vw; text-align:center;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 </style>
 </head>
 <body>
 
+<!-- pixelarticons v2.4.2 - MIT licence (c) Gerrit Halfmann, pixelarticons.com -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7z"/></symbol>
+  <symbol id="i-calwk" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7zm0 10h10v2H7zm0 4h10v2H7z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></symbol>
+  <symbol id="i-tick" viewBox="0 0 24 24"><path d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM7 12h2v2H7zm2 2h2v2H9zm2-2h2v2h-2zm2-2h2v2h-2zm2-2h2v2h-2z"/></symbol>
+  <symbol id="i-check-double" viewBox="0 0 24 24"><path d="M7 18H5v-2h2v2Zm6 0h-2v-2h2v2Zm-8-2H3v-2h2v2Zm4 0H7v-2h2v2Zm6-2v2h-2v-2h2ZM3 14H1v-2h2v2Zm8 0H9v-2h2v2Zm6 0h-2v-2h2v2Zm-4-2h-2v-2h2v2Zm6 0h-2v-2h2v2Zm-4-2h-2V8h2v2Zm6 0h-2V8h2v2Zm-4-2h-2V6h2v2Zm6 0h-2V6h2v2Z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 7h2v2H6zm14 0h2v10h-2zM8 5h12v2H8zM4 9h2v2H4zm-2 2h2v2H2zm2 2h2v2H4zm2 2h2v2H6zm2 2h12v2H8zm6-6h2v2h-2zm2 2h2v2h-2zm0-4h2v2h-2zm-4 4h2v2h-2zm0-4h2v2h-2z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 16H6V18H8V20H10V22H2V14H4V16ZM12 20H10V18H12V20ZM14 18H12V16H14V18ZM10 16H8V14H10V16ZM16 16H14V14H16V16ZM6 14H4V12H6V14ZM12 14H10V12H12V14ZM18 14H16V12H18V14ZM8 12H6V10H8V12ZM14 12H12V10H14V12ZM20 12H18V10H20V12ZM10 10H8V8H10V10ZM18 10H16V8H18V10ZM22 10H20V8H22V10ZM12 8H10V6H12V8ZM16 8H14V6H16V8ZM20 8H18V6H20V8ZM14 6H12V4H14V6ZM18 6H16V4H18V6ZM16 4H14V2H16V4Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M9 2h6v2H9zM7 4h2v2H7zm8 0h2v2h-2zM5 6h2v7H5zm12 0h2v7h-2zM3 13h2v4H3zm16 0h2v4h-2z"/><path d="M3 15h18v2H3zm5 3h2v2H8zm6 0h2v2h-2zm-4 2h4v2h-4z"/></symbol>
+  <symbol id="i-bell-ring" viewBox="0 0 24 24"><path d="M14 22H10V20H14V22ZM10 20H8V18H10V20ZM16 20H14V18H16V20ZM5 15H19V13H21V17H3V13H5V15ZM7 13H5V6H7V13ZM19 13H17V6H19V13ZM3 6H1V4H3V6ZM9 6H7V4H9V6ZM17 6H15V4H17V6ZM23 6H21V4H23V6ZM5 4H3V2H5V4ZM15 4H9V2H15V4ZM21 4H19V2H21V4Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M13 22h-2v-3h2v3Zm-6-3H5v-2h2v2Zm12 0h-2v-2h2v2Zm-4-2H9v-2h6v2Zm-6-2H7V9h2v6Zm8 0h-2V9h2v6ZM5 13H2v-2h3v2Zm17 0h-3v-2h3v2Zm-7-4H9V7h6v2ZM7 7H5V5h2v2Zm12 0h-2V5h2v2Zm-6-2h-2V2h2v3Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M18 22H8v-2h10v2ZM8 20H6v-2h2v2Zm12 0h-2v-2h2v2ZM6 18H4v-2h2v2Zm16 0h-2v-4h-2v-2h2v-2h2v8ZM4 16H2V6h2v10Zm14 0h-6v-2h6v2Zm-6-2h-2v-2h2v2Zm-2-2H8V6h2v6ZM6 6H4V4h2v2Zm8-2h-2v2h-2V4H6V2h8v2Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M6 2h12v2H6zM2 6h2v12H2zm18 0h2v12h-2zm-2-2h2v2h-2zM4 4h2v2H4zm2 18h12v-2H6zm12-2h2v-2h-2zM4 20h2v-2H4zm7-14h2v7h-2zm2 7h2v2h-2zm2 2h2v2h-2z"/></symbol>
+  <symbol id="i-organise" viewBox="0 0 24 24"><path d="M13 20H9V18H13V20ZM19 16H21V18H19V20H17V18H15V16H17V8H19V16ZM9 18H7V16H9V18ZM7 6H9V8H7V16H5V8H3V6H5V4H7V6ZM15 16H13V14H15V16ZM23 16H21V14H23V16ZM3 10H1V8H3V10ZM11 10H9V8H11V10ZM17 8H15V6H17V8ZM15 6H11V4H15V6Z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M8 14H7v6H5v-6H2v-2h6v2Zm5 6h-2V10h2v10Zm9-2h-3v2h-2v-2h-1v-2h6v2Zm-3-4h-2V4h2v10ZM7 10H5V4h2v6Zm6-4h2v2H9V6h2V4h2v2Z"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M8 13v-2h2v2H8Zm2-2V9h2v2h-2Zm0 4v-2h2v2h-2Zm2-6V7h2v2h-2Zm0 8v-2h2v2h-2Zm2-10V5h2v2h-2Zm0 12v-2h2v2h-2Z"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M16 13v-2h-2v2h2Zm-2-2V9h-2v2h2Zm0 4v-2h-2v2h2Zm-2-6V7h-2v2h2Zm0 8v-2h-2v2h2ZM10 7V5H8v2h2Zm0 12v-2H8v2h2Z"/></symbol>
+  <symbol id="i-chev-d" viewBox="0 0 24 24"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></symbol>
+  <symbol id="i-chev-u" viewBox="0 0 24 24"><path d="M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 2h2v20H4z"/><path d="M4 4h16v2H4zm12 2h2v2h-2zm-2 2h2v2h-2zm2 2h2v2h-2zM4 12h16v2H4z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M5 20H8V22H3V16H5V20ZM21 22H16V20H19V16H21V22ZM10 20H8V18H10V20ZM16 20H14V18H16V20ZM14 18H10V16H14V18ZM7 16H5V13H7V16ZM19 16H17V13H19V16ZM5 13H3V11H5V13ZM21 13H19V11H21V13ZM9 9H3V11H1V7H9V9ZM23 11H21V9H15V7H23V11ZM11 7H9V3H11V7ZM15 7H13V3H15V7ZM13 3H11V1H13V3Z"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M18 22H6V20H18V22ZM6 20H4V18H6V20ZM20 20H18V18H20V20ZM4 18H2V6H4V18ZM13 18H11V16H13V18ZM22 18H20V6H22V18ZM15 13H13V15H11V11H15V13ZM17 11H15V8H17V11ZM9 10H7V8H9V10ZM15 8H9V6H15V8ZM6 6H4V4H6V6ZM20 6H18V4H20V6ZM18 4H6V2H18V4Z"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M4 2h16v2H4zm0 18h16v2H4zM20 4h2v16h-2zM2 4h2v16H2zm9 2h2v8h-2zm0 10h2v2h-2z"/></symbol>
+</svg>
+
 <header>
-  <img src="logo.png" alt="">
+  <img src="logo.png" alt="ADHdeer">
   <h1>ADHdeer</h1>
-  <span class="date" id="todayLabel"></span>
+  <button class="hbtn" id="helpBtn" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
+  <button class="hbtn" id="setBtn" aria-label="Settings"><svg class="ic"><use href="#i-sliders"/></svg></button>
 </header>
 
-<div id="coach"><span class="face" id="coachFace">🦌</span><span id="coachText"></span></div>
+<div id="coach"><svg class="ic"><use href="#i-bell-ring"/></svg><div id="coachTxt"></div></div>
 
-<div id="addBar">
-  <div class="line1">
-    <input id="title" type="text" placeholder="What needs doing?" autocomplete="off" enterkeyhint="done">
+<div id="addCard">
+  <div id="addRow1">
+    <input id="addInput" type="text" placeholder="Add a task or event..." autocomplete="off">
+    <button id="addBtn" aria-label="Add"><svg class="ic"><use href="#i-plus"/></svg></button>
   </div>
-  <div class="line2">
-    <button class="chip-btn" id="dateChip" title="Day">📅 <span id="dateLabel">Today</span></button>
-    <button class="chip-btn" id="timeChip" title="Start time">⏰ <span id="timeLabel">No time</span></button>
-    <select id="lengthSel" title="Length">
+  <div id="addRow2">
+    <button class="chip on" id="chipTask" data-t="task"><svg class="ic"><use href="#i-check"/></svg>Task</button>
+    <button class="chip" id="chipEvent" data-t="event"><svg class="ic"><use href="#i-cal"/></svg>Event</button>
+    <input id="addTime" type="time" aria-label="Time (optional)">
+    <select id="addDur" aria-label="Length">
       <option value="15">15 min</option>
       <option value="30" selected>30 min</option>
       <option value="45">45 min</option>
       <option value="60">1 hour</option>
       <option value="90">1.5 hours</option>
       <option value="120">2 hours</option>
+      <option value="180">3 hours</option>
     </select>
-    <span class="grow"></span>
-    <button class="add-btn add-task" id="addTaskBtn">+ Task</button>
-    <button class="add-btn add-event" id="addEventBtn">+ Event</button>
   </div>
-  <div id="eventHint">Events happen at a set time — pick ⏰ first, then press + Event.</div>
+  <div id="organiseHint"><svg class="ic"><use href="#i-organise"/></svg><span id="organiseHintTxt"></span></div>
+</div>
+
+<div id="viewBar">
+  <button class="nbtn" id="prevBtn" aria-label="Back"><svg class="ic"><use href="#i-chev-l"/></svg></button>
+  <div id="viewTitle"></div>
+  <button class="nbtn" id="nextBtn" aria-label="Forward"><svg class="ic"><use href="#i-chev-r"/></svg></button>
+</div>
+<div id="viewSeg">
+  <button data-v="day">Day</button>
+  <button data-v="3">3 Days</button>
+  <button data-v="week">Week</button>
+  <button data-v="month">Month</button>
 </div>
 
 <main id="view"></main>
+<div id="lists"></div>
 
-<nav>
-  <button id="tabCal" class="on"><span class="ico">📅</span>Calendar</button>
-  <button id="tabTasks"><span class="ico">✅</span>Tasks</button>
-</nav>
-
-<div id="editWrap">
-  <div id="edit">
-    <div class="head"><b id="editHead">Edit</b><button id="editClose">✕</button></div>
-    <div class="f"><div class="g" style="flex:2 1 100%">
-      <label for="eTitle">What is it?</label>
-      <input id="eTitle" type="text" autocomplete="off" style="width:100%">
-    </div></div>
-    <div class="f">
-      <div class="g">
-        <label>Type</label>
-        <div class="typeSeg">
-          <button id="eTask" type="button">Task</button>
-          <button id="eEvent" type="button">Event</button>
-        </div>
+<div class="wrap" id="editWrap">
+  <div class="bg" data-close="editWrap"></div>
+  <div class="sheet">
+    <h2><svg class="ic"><use href="#i-edit"/></svg>Edit</h2>
+    <div class="frow">
+      <label for="eTitle">Name</label>
+      <input class="fin" id="eTitle" type="text">
+    </div>
+    <div class="frow">
+      <label>Type</label>
+      <div class="seg" id="eTypeSeg">
+        <button data-t="task"><svg class="ic"><use href="#i-check"/></svg>Task</button>
+        <button data-t="event"><svg class="ic"><use href="#i-cal"/></svg>Event</button>
       </div>
     </div>
-    <div class="f">
-      <div class="g"><label for="eDate">Day</label><input id="eDate" type="date"></div>
-      <div class="g"><label for="eTime">Start time</label><input id="eTime" type="time"></div>
-      <div class="g"><label for="eLen">Length</label>
-        <select id="eLen" style="width:100%">
-          <option value="15">15 min</option><option value="30">30 min</option>
-          <option value="45">45 min</option><option value="60">1 hour</option>
-          <option value="90">1.5 hours</option><option value="120">2 hours</option>
+    <div class="frow f2">
+      <div style="flex:1">
+        <label for="eDate">Date</label>
+        <input class="fin" id="eDate" type="date">
+      </div>
+      <div style="flex:1">
+        <label for="eTime">Start time</label>
+        <input class="fin" id="eTime" type="time">
+      </div>
+      <div style="flex:1">
+        <label for="eDur">Length</label>
+        <select class="fin" id="eDur">
+          <option value="15">15 min</option>
+          <option value="30">30 min</option>
+          <option value="45">45 min</option>
+          <option value="60">1 hour</option>
+          <option value="90">1.5 hours</option>
+          <option value="120">2 hours</option>
+          <option value="180">3 hours</option>
         </select>
       </div>
     </div>
+    <div class="frow" id="eAutoRow">
+      <label style="text-transform:none; letter-spacing:0; font-size:14px; color:var(--ink); font-weight:600; display:flex; align-items:center; gap:10px;">
+        <span class="sw" id="eAutoSw"></span>
+        <span>Let ADHdeer pick the time<small style="display:block; color:var(--mut); font-weight:400;">Clears the fixed time and re-fits this task into your day.</small></span>
+      </label>
+    </div>
     <div class="actions">
-      <button class="del" id="editDel">Delete</button>
-      <button class="save" id="editSave">Save</button>
+      <button class="btn danger" id="eDel"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
+      <button class="btn" data-close="editWrap">Cancel</button>
+      <button class="btn primary" id="eSave"><svg class="ic"><use href="#i-check"/></svg>Save</button>
     </div>
   </div>
 </div>
 
+<div class="wrap" id="setWrap">
+  <div class="bg" data-close="setWrap"></div>
+  <div class="sheet">
+    <h2><svg class="ic"><use href="#i-sliders"/></svg>Settings</h2>
+
+    <div class="frow">
+      <label>Theme</label>
+      <div class="seg" id="themeSeg">
+        <button data-th="light"><svg class="ic"><use href="#i-sun"/></svg>Light</button>
+        <button data-th="dark"><svg class="ic"><use href="#i-moon"/></svg>Dark</button>
+        <button data-th="auto"><svg class="ic"><use href="#i-clock"/></svg>Auto</button>
+      </div>
+    </div>
+
+    <div class="frow">
+      <label>Accent colour</label>
+      <div id="swatches"></div>
+    </div>
+
+    <div class="frow">
+      <label>Morning alert</label>
+      <div class="srow">
+        <svg class="ic"><use href="#i-sun"/></svg>
+        <div class="sl">Kick-off reminder<small>A nudge to plan your day</small></div>
+        <input class="stime" type="time" id="mTime">
+        <span class="sw" id="mSw"></span>
+      </div>
+    </div>
+
+    <div class="frow">
+      <label>Evening alert</label>
+      <div class="srow">
+        <svg class="ic"><use href="#i-moon"/></svg>
+        <div class="sl">Check-in reminder<small>How did today go?</small></div>
+        <input class="stime" type="time" id="vTime">
+        <span class="sw" id="vSw"></span>
+      </div>
+    </div>
+
+    <div class="frow">
+      <label>Organising</label>
+      <div class="srow">
+        <svg class="ic"><use href="#i-organise"/></svg>
+        <div class="sl">Organise my day<small>ADHdeer finds a slot for tasks with no time</small></div>
+        <span class="sw" id="oSw"></span>
+      </div>
+      <button class="btn" id="orgNow" style="width:100%"><svg class="ic"><use href="#i-organise"/></svg>Re-organise today</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="rerunSetup"><svg class="ic"><use href="#i-star"/></svg>Run setup again</button>
+      <button class="btn primary" data-close="setWrap">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap" id="helpWrap">
+  <div class="bg" data-close="helpWrap"></div>
+  <div class="sheet">
+    <h2><svg class="ic"><use href="#i-help"/></svg>How ADHdeer works</h2>
+    <p style="font-size:14px;">ADHdeer is your accountability buddy. It checks in every morning and evening, and keeps your day on one simple page.</p>
+    <ul style="font-size:14px; padding-left:20px; line-height:1.7;">
+      <li><b>Add</b> tasks and events at the top. Leave the time blank and ADHdeer will slot the task into your day for you.</li>
+      <li><b>Tap any block or row</b> to edit or delete it, or tick it off.</li>
+      <li><b>Switch views</b> between day, 3-day, week and month. Your task list is always underneath.</li>
+      <li><b>Alerts</b> keep you honest: one to plan the day, one to close it out. Change them in Settings.</li>
+    </ul>
+    <div class="actions"><button class="btn primary" data-close="helpWrap">Got it</button></div>
+  </div>
+</div>
+
+<div id="setupWrap">
+  <div id="setupCard">
+    <img class="logo-big" src="logo.png" alt="ADHdeer">
+    <h2 id="suTitle">Welcome to ADHdeer</h2>
+    <div class="sub" id="suSub">Your daily accountability buddy. Three quick questions to get started.</div>
+
+    <div class="setup-step" data-s="1">
+      <button class="os" data-th="light"><svg class="ic"><use href="#i-sun"/></svg><span>Light theme<small>Bright and clean</small></span></button>
+      <button class="os" data-th="dark"><svg class="ic"><use href="#i-moon"/></svg><span>Dark theme<small>Easy on the eyes</small></span></button>
+      <button class="os" data-th="auto"><svg class="ic"><use href="#i-clock"/></svg><span>Follow my phone<small>Switches with your system setting</small></span></button>
+      <div class="frow" style="margin-top:16px;">
+        <label>Pick an accent colour</label>
+        <div id="suSwatches"></div>
+      </div>
+    </div>
+
+    <div class="setup-step" data-s="2">
+      <div class="srow">
+        <svg class="ic"><use href="#i-sun"/></svg>
+        <div class="sl">Morning kick-off<small>Nudge to plan your day</small></div>
+        <input class="stime" type="time" id="suMTime" value="08:00">
+        <span class="sw on" id="suMSw"></span>
+      </div>
+      <div class="srow">
+        <svg class="ic"><use href="#i-moon"/></svg>
+        <div class="sl">Evening check-in<small>Nudge to close out the day</small></div>
+        <input class="stime" type="time" id="suVTime" value="20:00">
+        <span class="sw on" id="suVSw"></span>
+      </div>
+      <p style="font-size:13px; color:var(--mut);">These alerts hold you accountable: one to get you started, one to make sure you finished. You can change them any time.</p>
+    </div>
+
+    <div class="setup-step" data-s="3">
+      <p style="font-size:14.5px;">If you leave a task without a time, ADHdeer can find a free slot in your day and slot it in automatically, keeping everything in one tidy timeline.</p>
+      <button class="os" id="suOrgYes"><svg class="ic"><use href="#i-organise"/></svg><span>Yes, organise my day for me<small>Recommended</small></span></button>
+      <button class="os" id="suOrgNo"><svg class="ic"><use href="#i-clock"/></svg><span>No thanks, I&#8217;ll plan times myself</span></button>
+    </div>
+
+    <div class="setup-dots"><span data-d="1"></span><span data-d="2"></span><span data-d="3"></span></div>
+    <div class="actions">
+      <button class="btn" id="suBack" style="display:none">Back</button>
+      <button class="btn primary" id="suNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
 <script>
-(() => {
+(function(){
 "use strict";
-/* ================= tiny helpers ================= */
-const $ = id => document.getElementById(id);
-const pad = n => String(n).padStart(2, "0");
-const dateKey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const keyToDate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const todayKey = () => dateKey(new Date());
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const toMin = hhmm => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
-const fromMin = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
-const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const fmtDay = k => { const d = keyToDate(k); const diff = Math.round((d - keyToDate(todayKey())) / 86400000);
-  if (diff === 0) return "Today"; if (diff === 1) return "Tomorrow"; if (diff === -1) return "Yesterday";
-  return DOW[(d.getDay() + 6) % 7] + " " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3); };
+var $ = function(id){ return document.getElementById(id); };
 
-/* ================= data ================= */
-const KEY = "ADHDeerItems";
-let items = [];
-try { items = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { items = []; }
-const save = () => { localStorage.setItem(KEY, JSON.stringify(items)); scheduleNotifications(); render(); };
-const itemsFor = k => items.filter(i => i.date === k);
-const isOverdue = i => i.type === "task" && !i.done && i.date < todayKey();
-const sortKey = i => (i.time != null ? toMin(i.time) : 24 * 60 + 1);
-const notifIds = () => JSON.parse(localStorage.getItem("ADHDeerSchedIds") || "[]");
+/* ============ helpers ============ */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function dateKey(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d, n){ return new Date(d.getFullYear(), d.getMonth()+n, 1); }
+function parseKey(k){ var p = k.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+function fmtTime(min){ return pad(Math.floor(min/60)) + ":" + pad(min%60); }
+function fmtDur(m){ if (m < 60) return m + " min"; var h = Math.floor(m/60), r = m%60; return h + (r ? "h " + r + "m" : "h"); }
+function daysName(d){ return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]; }
+function monName(d){ return ["January","February","March","April","May","June","July","August","September","October","November","December"][d.getMonth()]; }
+function toast(msg){ var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 2200); }
+function hexMix(a, b, t){
+  function ch(c, i){ return parseInt(c.substr(i, 2), 16); }
+  var r = Math.round(ch(a,1)*(1-t) + ch(b,1)*t), g = Math.round(ch(a,3)*(1-t) + ch(b,3)*t), bl = Math.round(ch(a,5)*(1-t) + ch(b,5)*t);
+  return "#" + pad(r.toString(16)) + pad(g.toString(16)) + pad(bl.toString(16));
+}
 
-/* ================= coach ================= */
-function coachMessage() {
-  const tk = todayKey();
-  const todays = itemsFor(tk).filter(i => i.type === "task");
-  const done = todays.filter(i => i.done).length;
-  const left = todays.filter(i => !i.done).sort((a, b) => sortKey(a) - sortKey(b));
-  const overdue = items.filter(isOverdue);
-  const h = new Date().getHours();
-  if (overdue.length) return { face: "👀", text: "You've got " + overdue.length + " overdue — deal with \u201C" + overdue[0].title + "\u201D or reschedule it. No guilt, just movement." };
-  if (todays.length === 0) {
-    if (h < 12) return { face: "🌅", text: "Morning. Blank page — add one task, even a tiny one. Momentum beats motivation." };
-    return { face: "📝", text: "Nothing planned yet. Add what needs doing today — two minutes now saves the whole day." };
+/* ============ settings ============ */
+var DEF_SETTINGS = { theme:"light", accent:"#3d7a4f", morning:true, morningTime:"08:00", evening:true, eveningTime:"20:00", organise:true, setupDone:false };
+var ACCENTS = ["#3d7a4f","#3a6ea5","#7d5ba6","#c0653b","#2e8b8b","#b04a6e","#5a6b7a","#b98a2f"];
+var settings;
+try { settings = JSON.parse(localStorage.getItem("ADHDeerSettings") || "null") || {}; } catch(e){ settings = {}; }
+for (var sk in DEF_SETTINGS) { if (!(sk in settings)) settings[sk] = DEF_SETTINGS[sk]; }
+function saveSettings(){ localStorage.setItem("ADHDeerSettings", JSON.stringify(settings)); }
+
+function applyTheme(){
+  var dark = settings.theme === "dark" || (settings.theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  document.body.classList.toggle("dark", dark);
+  applyAccent();
+}
+function applyAccent(){
+  var dark = document.body.classList.contains("dark");
+  var base = dark ? "#212429" : "#fffdf8";
+  var rs = document.documentElement.style;
+  rs.setProperty("--accent", settings.accent);
+  rs.setProperty("--accent-bg", hexMix(settings.accent, base, dark ? 0.22 : 0.86));
+  var a = parseInt(settings.accent.substr(1,2),16), b = parseInt(settings.accent.substr(3,2),16), c = parseInt(settings.accent.substr(5,2),16);
+  var lum = (0.299*a + 0.587*b + 0.114*c) / 255;
+  rs.setProperty("--accent-ink", lum > 0.62 ? "#2c2a26" : "#ffffff");
+  $("metaTheme").setAttribute("content", dark ? "#17191c" : "#f6f4ee");
+}
+if (window.matchMedia) {
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var mqHandler = function(){ if (settings.theme === "auto") applyTheme(); };
+    if (mq.addEventListener) mq.addEventListener("change", mqHandler);
+    else if (mq.addListener) mq.addListener(mqHandler);
+  } catch(e){}
+}
+
+/* ============ data ============ */
+var items;
+try { items = JSON.parse(localStorage.getItem("ADHDeerItems") || "[]"); } catch(e){ items = []; }
+if (!items.length) items = [];
+function save(){ localStorage.setItem("ADHDeerItems", JSON.stringify(items)); scheduleNotifications(); }
+function itemsFor(key){ return items.filter(function(i){ return i.date === key; }); }
+function todayKey(){ return dateKey(new Date()); }
+function nextId(){ return Date.now() + "" + Math.floor(Math.random()*100); }
+
+/* ============ allocation ============ */
+var DAY_START = 420, DAY_END = 1380, PXH = 52, GRID_START = 360, GRID_HOURS = 18;
+function busySpans(list){
+  return list.filter(function(i){ return i.time != null && !i.done; })
+    .map(function(i){ return [i.time, i.time + (i.dur || 30), i.id]; });
+}
+function findSlot(spans, dur, from){
+  spans = spans.slice().sort(function(a,b){ return a[0]-b[0]; });
+  var t = Math.max(from, DAY_START);
+  for (var i = 0; i < spans.length; i++){
+    var s = spans[i][0], e = spans[i][1];
+    if (e <= t) continue;
+    if (s - t >= dur) return t;
+    if (e > t) t = e;
   }
-  if (left.length === 0) return { face: "🎉", text: "All " + done + " done today. That's a real win — rest easy." };
-  if (done === 0 && h < 11) return { face: "🌅", text: left.length + " task" + (left.length > 1 ? "s" : "") + " today. First up: \u201C" + left[0].title + "\u201D. Start there." };
-  if (done === 0) return { face: "🎯", text: left.length + " to do, none done yet. Start \u201C" + left[0].title + "\u201D — just for five minutes." };
-  if (left.length === 1) return { face: "🔥", text: done + " down, one left: \u201C" + left[0].title + "\u201D. Finish strong." };
-  return { face: "💪", text: done + " done, " + left.length + " to go. Next: \u201C" + left[0].title + "\u201D." };
+  if (DAY_END - t >= dur) return t;
+  return -1;
 }
-function renderCoach() {
-  const m = coachMessage();
-  $("coachFace").textContent = m.face;
-  $("coachText").textContent = m.text;
-  $("todayLabel").textContent = fmtDay(todayKey());
-}
-
-/* ================= add bar ================= */
-let addDate = todayKey();
-let addTime = null;
-const isToday = () => addDate === todayKey();
-function renderAddBar() {
-  $("dateLabel").textContent = isToday() ? "Today" : fmtDay(addDate);
-  $("timeLabel").textContent = addTime || "No time";
-  $("timeChip").classList.toggle("on", !!addTime);
-  $("dateChip").classList.toggle("on", !isToday());
-  document.body.classList.toggle("choosing-event", false);
-}
-$("dateChip").onclick = () => {
-  const inp = document.createElement("input");
-  inp.type = "date"; inp.value = addDate;
-  inp.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;padding:10px;border-radius:10px;border:1px solid #ccc;font-size:16px";
-  document.body.appendChild(inp); inp.focus(); inp.showPicker && inp.showPicker();
-  inp.onchange = () => { if (inp.value) { addDate = inp.value; renderAddBar(); } inp.remove(); };
-  inp.onblur = () => setTimeout(() => inp.remove(), 150);
-};
-$("timeChip").onclick = () => {
-  const inp = document.createElement("input");
-  inp.type = "time"; inp.value = addTime || "09:00";
-  inp.style.cssText = "position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:99;padding:10px;border-radius:10px;border:1px solid #ccc;font-size:16px";
-  document.body.appendChild(inp); inp.focus(); inp.showPicker && inp.showPicker();
-  inp.onchange = () => { addTime = inp.value || null; renderAddBar(); inp.remove(); };
-  inp.onblur = () => setTimeout(() => inp.remove(), 150);
-};
-function addItem(type) {
-  const title = $("title").value.trim();
-  if (!title) { $("title").focus(); return; }
-  if (type === "event" && !addTime) {
-    $("timeChip").click();
-    document.body.classList.add("choosing-event");
-    $("eventHint").textContent = "Events happen at a set time — pick ⏰ first, then press + Event again.";
-    return;
-  }
-  items.push({
-    id: uid(), type, title,
-    date: addDate, time: addTime,
-    dur: parseInt($("lengthSel").value, 10) || 30,
-    done: false, created: Date.now()
+function allocateDay(key, force){
+  var list = itemsFor(key).filter(function(i){ return i.type === "task" && !i.done; });
+  var now = new Date(), isToday = key === todayKey();
+  var from = isToday ? Math.max(DAY_START, now.getHours()*60 + now.getMinutes()) : DAY_START;
+  var spans = busySpans(list.filter(function(i){ return i.time != null && !i.auto; }));
+  var autos = list.filter(function(i){ return i.auto || i.time == null || force; })
+    .sort(function(a,b){ return (b.dur||30) - (a.dur||30); });
+  var placed = 0;
+  autos.forEach(function(it){
+    if (it.time != null && !it.auto && !force) return;
+    var dur = it.dur || 30;
+    var t = findSlot(spans, dur, from);
+    if (t >= 0){ it.time = t; it.auto = true; spans.push([t, t+dur, it.id]); placed++; }
+    else { it.time = null; it.auto = true; }
   });
-  $("title").value = "";
-  addTime = null; if (!isToday()) { /* keep the chosen day */ }
-  renderAddBar();
-  firstRunPermission();
-  save();
-  if (type === "task") toast("Added. " + (isToday() ? "Get after it." : "Planned for " + fmtDay(addDate) + "."));
-  else toast("Event on " + fmtDay(addDate) + (addTime ? " at " + addTime : "") + ".");
-}
-$("addTaskBtn").onclick = () => addItem("task");
-$("addEventBtn").onclick = () => addItem("event");
-$("title").addEventListener("keydown", e => { if (e.key === "Enter") addItem("task"); });
-
-/* ================= toast ================= */
-let toastTimer = null;
-function toast(msg) {
-  let el = $("toast");
-  if (!el) { el = document.createElement("div"); el.id = "toast";
-    el.style.cssText = "position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2d2a26;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:99;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis";
-    document.body.appendChild(el); }
-  el.textContent = msg; el.style.display = "block";
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.style.display = "none", 2600);
+  return placed;
 }
 
-/* ================= tabs ================= */
-let tab = "cal";
-$("tabCal").onclick = () => { tab = "cal"; setTab(); };
-$("tabTasks").onclick = () => { tab = "tasks"; setTab(); };
-function setTab() {
-  $("tabCal").classList.toggle("on", tab === "cal");
-  $("tabTasks").classList.toggle("on", tab === "tasks");
+/* ============ coach ============ */
+function coachText(){
+  var tk = todayKey(), todays = itemsFor(tk).filter(function(i){ return i.type === "task"; });
+  var overdue = items.filter(function(i){ return i.type === "task" && !i.done && i.date < tk; });
+  var open = todays.filter(function(i){ return !i.done; });
+  if (overdue.length) return "You have <b>" + overdue.length + "</b> overdue task" + (overdue.length>1?"s":"") + ". Deal with &#8220;" + esc(overdue[0].title) + "&#8221; first &#8212; no guilt, just movement.";
+  if (!todays.length) return "Nothing planned yet. Add your first task above &#8212; two minutes now saves the whole day.";
+  if (!open.length) return "<b>All " + todays.length + " done.</b> That is a win &#8212; rest well, you earned it.";
+  var next = open.sort(function(a,b){ return (a.time==null?9999:a.time) - (b.time==null?9999:b.time); })[0];
+  return "<b>" + open.length + "</b> task" + (open.length>1?"s":"") + " to go. Next up: &#8220;" + esc(next.title) + "&#8221;" + (next.time!=null ? " at " + fmtTime(next.time) : "") + ".";
+}
+
+/* ============ view state ============ */
+var view = "day", anchor = new Date(), selDay = todayKey();
+function daysShown(){
+  if (view === "day") return [parseKey(selDay)];
+  var a = parseKey(dateKey(anchor));
+  if (view === "3") return [a, addDays(a,1), addDays(a,2)];
+  var mon = addDays(a, -((a.getDay()+6)%7));
+  var out = []; for (var i=0;i<7;i++) out.push(addDays(mon,i)); return out;
+}
+function stepView(dir){
+  if (view === "month"){ anchor = addMonths(anchor, dir); }
+  else {
+    var n = view === "day" ? 1 : (view === "3" ? 3 : 7);
+    anchor = addDays(anchor, n*dir);
+    if (view === "day") selDay = dateKey(anchor);
+  }
   render();
 }
+function viewTitle(){
+  var a = parseKey(dateKey(anchor));
+  if (view === "day"){ var d = parseKey(selDay); return daysName(d) + " " + d.getDate() + " " + monName(d).slice(0,3); }
+  if (view === "3"){ var b = addDays(a,2); return a.getDate() + " " + monName(a).slice(0,3) + " &#8211; " + b.getDate() + " " + monName(b).slice(0,3); }
+  if (view === "week"){ var s = addDays(a, -((a.getDay()+6)%7)), e = addDays(s,6); return s.getDate() + " " + monName(s).slice(0,3) + " &#8211; " + e.getDate() + " " + monName(e).slice(0,3); }
+  return monName(a) + " " + a.getFullYear();
+}
 
-/* ================= calendar view ================= */
-let calMonth = new Date(); calMonth.setDate(1);
-let selDay = todayKey();
+/* ============ rendering ============ */
+function icon(name){ return '<svg class="ic"><use href="#i-' + name + '"/></svg>'; }
+function render(){
+  $("coachTxt").innerHTML = coachText();
+  $("viewTitle").innerHTML = viewTitle();
+  var seg = document.querySelectorAll("#viewSeg button");
+  for (var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i].getAttribute("data-v") === view);
+  if (view === "month") renderMonth(); else renderTimeGrid();
+  renderLists();
+}
 
-function renderCalendar() {
-  const v = $("view");
-  let head = $("calHead");
-  if (!head) {
-    head = document.createElement("div"); head.id = "calHead";
-    v.parentNode.insertBefore(head, v);
+function renderTimeGrid(){
+  var days = daysShown(), now = new Date(), tk = todayKey();
+  var html = '<div class="tg-head"><div class="hg"></div>';
+  days.forEach(function(d){
+    var k = dateKey(d);
+    html += '<div class="hc' + (k===tk?" today":"") + '"><div class="dn">' + daysName(d) + '</div><div class="dd">' + d.getDate() + '</div></div>';
+  });
+  html += '</div><div id="gridWrap"><div class="tg">';
+  html += '<div class="tg-gutter">';
+  for (var h = 0; h < GRID_HOURS; h++){
+    html += '<span style="top:' + (h*PXH) + 'px">' + pad(GRID_START/60+h) + ':00</span>';
   }
-  head.style.display = "flex";
-  head.innerHTML =
-    '<button class="nav-btn" id="calPrev">‹</button>' +
-    '<h2>' + MONTHS[calMonth.getMonth()] + " " + calMonth.getFullYear() + '</h2>' +
-    '<button class="nav-btn" id="calToday">Today</button>' +
-    '<button class="nav-btn" id="calNext">›</button>';
-  $("calPrev").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); renderCalendar(); };
-  $("calNext").onclick = () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); renderCalendar(); };
-  $("calToday").onclick = () => { calMonth = new Date(); calMonth.setDate(1); selDay = todayKey(); renderCalendar(); };
-
-  let grid = $("grid");
-  if (!grid) { grid = document.createElement("div"); grid.id = "grid"; head.after(grid); }
-  let html = DOW.map(d => '<div class="dow">' + d + '</div>').join("");
-  const first = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
-  const lead = (first.getDay() + 6) % 7; // Monday-first
-  const daysIn = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
-  for (let i = 0; i < lead; i++) html += "<div></div>";
-  for (let d = 1; d <= daysIn; d++) {
-    const dt = new Date(calMonth.getFullYear(), calMonth.getMonth(), d);
-    const k = dateKey(dt);
-    const list = itemsFor(k);
-    const late = list.filter(isOverdue).length;
-    const tasks = list.filter(i => i.type === "task" && !isOverdue(i)).length;
-    const events = list.filter(i => i.type === "event").length;
-    let dots = "";
-    for (let j = 0; j < Math.min(late, 2); j++) dots += '<i class="d"></i>';
-    for (let j = 0; j < Math.min(tasks, 3 - dots.length / 22); j++) dots += '<i class="t"></i>';
-    for (let j = 0; j < Math.min(events, 2); j++) dots += '<i class="e"></i>';
-    html += '<div class="day' + (k === todayKey() ? " today" : "") + (k === selDay ? " sel" : "") +
-      (dt < keyToDate(todayKey()) ? " dim" : "") + '" data-k="' + k + '">' +
-      '<span class="num">' + d + '</span><span class="dots">' + dots + '</span></div>';
-  }
-  grid.innerHTML = html;
-  grid.querySelectorAll(".day").forEach(el => el.onclick = () => { selDay = el.dataset.k; renderCalendar(); });
-
-  const rows = itemsFor(selDay).sort((a, b) => sortKey(a) - sortKey(b));
-  let out = '<h3 class="sec">' + fmtDay(selDay) + (itemsFor(selDay).length ? " — " + itemsFor(selDay).length : "") + '</h3>';
-  out += rows.length ? rows.map(rowHTML).join("") :
-    '<p class="empty"><span class="big">🌙</span>Nothing on this day.</p>';
-  v.innerHTML = out;
-  wireRows(v);
-}
-
-/* ================= tasks view ================= */
-function renderTasks() {
-  const head = $("calHead"); if (head) head.style.display = "none";
-  const tk = todayKey();
-  const overdue = items.filter(isOverdue).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sortKey(a) - sortKey(b));
-  const todays = itemsFor(tk).sort((a, b) => sortKey(a) - sortKey(b));
-  const upcoming = items.filter(i => i.date > tk && !i.done && i.date <= dateKey(addDays(new Date(), 14)))
-    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sortKey(a) - sortKey(b));
-  let out = "";
-  if (overdue.length) out += '<h3 class="sec">Overdue — ' + overdue.length + '</h3>' + overdue.map(rowHTML).join("");
-  out += '<h3 class="sec">Today</h3>';
-  out += todays.length ? todays.map(rowHTML).join("") :
-    '<p class="empty"><span class="big">🦌</span>Nothing for today yet.<br>Add a task above — even a small one.</p>';
-  if (upcoming.length) out += '<h3 class="sec">Coming up</h3>' + upcoming.map(rowHTML).join("");
-  $("view").innerHTML = out;
-  wireRows($("view"));
-}
-
-/* ================= rows ================= */
-function rowHTML(i) {
-  const late = isOverdue(i);
-  const when = i.type === "event"
-    ? fmtDay(i.date) + " · " + (i.time || "") + " (" + i.dur + " min)"
-    : (i.time ? fmtDay(i.date) + " · " + i.time + " (" + i.dur + " min)"
-              : fmtDay(i.date) + (late ? " · overdue" : " · no time yet"));
-  const tick = i.type === "task"
-    ? '<button class="tick' + (i.done ? "" : "") + '" data-tick="' + i.id + '" aria-label="Done">' + (i.done ? "✓" : "") + '</button>'
-    : '<span class="tick ev">🗓</span>';
-  return '<div class="row' + (i.done ? " done" : "") + (late ? " late" : "") + '" data-open="' + i.id + '">' +
-    tick + '<div class="txt"><div class="t">' + esc(i.title) + '</div><div class="m">' + when + '</div></div>' +
-    '<button class="x" data-del="' + i.id + '" aria-label="Delete">✕</button></div>';
-}
-function wireRows(scope) {
-  scope.querySelectorAll("[data-tick]").forEach(el => el.onclick = e => {
-    e.stopPropagation();
-    const it = items.find(x => x.id === el.dataset.tick);
-    if (!it) return;
-    it.done = !it.done; save();
-    if (it.done) {
-      const left = itemsFor(todayKey()).filter(x => x.type === "task" && !x.done).length;
-      toast(left === 0 ? "All done today. Legend. 🦌" : "Nice. " + left + " to go.");
+  html += '</div>';
+  days.forEach(function(d){
+    var k = dateKey(d);
+    html += '<div class="tg-col' + (k===tk?" today":"") + '" data-k="' + k + '" style="height:' + (GRID_HOURS*PXH) + 'px">';
+    for (var h2 = 0; h2 < GRID_HOURS; h2++){
+      html += '<div class="tg-hour" style="top:' + (h2*PXH) + 'px"></div>';
     }
+    itemsFor(k).forEach(function(it){
+      if (it.time == null || it.done) return;
+      var top = (it.time - GRID_START) * PXH / 60;
+      var hgt = Math.max(24, (it.dur || 30) * PXH / 60 - 2);
+      html += '<div class="blk' + (it.type === "event" ? " evt" : "") + '" style="top:' + top + 'px;height:' + hgt + 'px" data-id="' + it.id + '">' +
+        '<div class="bt">' + esc(it.title) + '</div>' +
+        '<div class="bm">' + fmtTime(it.time) + (it.type !== "event" ? " &#183; " + fmtDur(it.dur||30) : "") + '</div>' +
+        (it.auto ? '<span class="btag">' + icon("organise") + '</span>' : '') +
+        '</div>';
+    });
+    if (k === tk){
+      var nm = now.getHours()*60 + now.getMinutes();
+      if (nm >= GRID_START && nm <= GRID_START + GRID_HOURS*60){
+        html += '<div class="nowline" style="top:' + ((nm - GRID_START) * PXH / 60) + 'px"></div>';
+      }
+    }
+    html += '</div>';
   });
-  scope.querySelectorAll("[data-del]").forEach(el => el.onclick = e => {
-    e.stopPropagation();
-    items = items.filter(x => x.id !== el.dataset.del); save();
-  });
-  scope.querySelectorAll("[data-open]").forEach(el => el.onclick = () => openEdit(el.dataset.open));
+  html += '</div></div>';
+  $("view").innerHTML = html;
+  var gw = $("gridWrap");
+  if (gw){
+    var nm2 = now.getHours()*60 + now.getMinutes();
+    gw.scrollTop = Math.max(0, (nm2 - GRID_START - 30) * PXH / 60);
+  }
+  wireItems(".blk");
 }
 
-/* ================= edit ================= */
-let editId = null, editType = "task";
-function openEdit(id) {
-  const it = items.find(x => x.id === id); if (!it) return;
-  editId = id; editType = it.type;
+function renderMonth(){
+  var a = parseKey(dateKey(anchor)), first = new Date(a.getFullYear(), a.getMonth(), 1);
+  var start = addDays(first, -((first.getDay()+6)%7));
+  var tk = todayKey();
+  var html = '<div id="monthWrap"><div class="m-head">' +
+    ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(x){ return "<div>"+x+"</div>"; }).join("") +
+    '</div><div class="m-grid">';
+  for (var i = 0; i < 42; i++){
+    var d = addDays(start, i), k = dateKey(d);
+    var out = d.getMonth() !== a.getMonth() ? " out" : "";
+    var cls = "m-cell" + out + (k===tk?" today":"") + (k===selDay?" sel":"");
+    html += '<button class="' + cls + '" data-k="' + k + '"><span class="dnum">' + d.getDate() + '</span>';
+    itemsFor(k).slice(0,3).forEach(function(it){
+      html += '<div class="m-ev' + (it.type === "event" ? " evt" : "") + '">' +
+        '<span class="dot"></span>' + (it.time != null ? fmtTime(it.time) + " " : "") + esc(it.title) + '</div>';
+    });
+    html += '</button>';
+  }
+  html += '</div></div>';
+  $("view").innerHTML = html;
+  var cells = document.querySelectorAll(".m-cell");
+  for (var j=0;j<cells.length;j++){
+    cells[j].addEventListener("click", function(){
+      selDay = this.getAttribute("data-k");
+      if (view === "month"){ render(); } else { renderLists(); }
+    });
+  }
+}
+
+function rowHTML(it){
+  var isTask = it.type === "task";
+  var meta = [];
+  if (it.time != null) meta.push(icon("clock") + " " + fmtTime(it.time) + (isTask ? " &#8211; " + fmtTime(it.time + (it.dur||30)) : ""));
+  if (isTask && it.auto && it.time != null) meta.push('<span class="badge">planned</span>');
+  if (isTask && it.time == null) meta.push("no time yet");
+  return '<div class="trow' + (it.done ? " done" : "") + '" data-id="' + it.id + '">' +
+    (isTask ? '<button class="tick' + (it.done?" done":"") + '" data-tick="' + it.id + '">' + icon(it.done ? "check-double" : "check") + '</button>'
+            : '<span class="tick evic">' + icon("cal") + '</span>') +
+    '<div class="tmain"><div class="tt">' + esc(it.title) + '</div><div class="tm">' + meta.join("") + '</div></div>' +
+    '<span class="chev">' + icon("chev-r") + '</span></div>';
+}
+
+function renderLists(){
+  var tk = todayKey(), html = "";
+  var overdue = items.filter(function(i){ return i.type === "task" && !i.done && i.date < tk; })
+    .sort(function(a,b){ return a.date < b.date ? -1 : 1; });
+  var todays = itemsFor(selDay).sort(function(a,b){ return (a.time==null?9999:a.time) - (b.time==null?9999:b.time); });
+  var coming = items.filter(function(i){ return i.date > tk && i.date <= dateKey(addDays(new Date(),7)); })
+    .sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : (a.time||0)-(b.time||0)); });
+  if (overdue.length){
+    html += '<div class="sec-h" style="color:#c0392b">' + icon("alert") + " Overdue</div>" + overdue.map(rowHTML).join("");
+  }
+  var sd = parseKey(selDay);
+  html += '<div class="sec-h">' + icon("cal") + " " + (selDay === tk ? "Today" : daysName(sd) + " " + sd.getDate());
+  if (selDay === tk && settings.organise && todays.some(function(i){ return i.type === "task" && !i.done && (i.auto || i.time == null); })){
+    html += '<button class="reorg" id="reorgBtn">' + icon("organise") + " Re-organise</button>";
+  }
+  html += '</div>' + (todays.length ? todays.map(rowHTML).join("") : '<div class="empty">Nothing for this day yet &#8212; add something above.</div>');
+  if (coming.length){
+    html += '<div class="sec-h">' + icon("calwk") + " Coming up</div>" + coming.map(rowHTML).join("");
+  }
+  $("lists").innerHTML = html;
+
+  var ticks = document.querySelectorAll("[data-tick]");
+  for (var i=0;i<ticks.length;i++){
+    (function(btn){
+      btn.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        var it = items.find(function(x){ return x.id === btn.getAttribute("data-tick"); });
+        if (it){ it.done = !it.done; save(); render(); }
+      });
+    })(ticks[i]);
+  }
+  var re = $("reorgBtn");
+  if (re) re.addEventListener("click", function(){
+    var n = allocateDay(todayKey(), false);
+    save(); render();
+    toast(n ? n + " task" + (n>1?"s":"") + " slotted into today." : "Today is already full \u2014 nothing moved.");
+  });
+  wireItems(".trow");
+}
+
+function wireItems(sel){
+  var els = document.querySelectorAll(sel);
+  for (var i=0;i<els.length;i++){
+    (function(el){
+      el.addEventListener("click", function(){
+        var it = items.find(function(x){ return x.id === el.getAttribute("data-id"); });
+        if (it) openEdit(it);
+      });
+    })(els[i]);
+  }
+}
+
+/* ============ add ============ */
+var addType = "task";
+function setAddType(t){
+  addType = t;
+  $("chipTask").classList.toggle("on", t === "task");
+  $("chipEvent").classList.toggle("on", t === "event");
+}
+$("chipTask").addEventListener("click", function(){ setAddType("task"); });
+$("chipEvent").addEventListener("click", function(){ setAddType("event"); });
+function addCurrent(){
+  var title = $("addInput").value.trim();
+  if (!title){ $("addInput").focus(); return; }
+  var t = $("addTime").value ? $("addTime").value.split(":") : null;
+  var time = t ? (+t[0])*60 + (+t[1]) : null;
+  var targetDate = view === "day" ? selDay : todayKey();
+  var it = {
+    id: nextId(), type: addType, title: title,
+    date: targetDate, time: time, dur: +$("addDur").value,
+    done: false, created: Date.now(), auto: false
+  };
+  items.push(it);
+  if (addType === "task" && time == null && settings.organise){
+    allocateDay(targetDate, false);
+  }
+  $("addInput").value = ""; $("addTime").value = "";
+  selDay = targetDate;
+  save(); render();
+  if (addType === "task" && time == null && settings.organise){
+    if (it.time != null) toast("Slotted in at " + fmtTime(it.time) + ".");
+    else toast("No free slot today \u2014 it is on the list.");
+  }
+}
+$("addBtn").addEventListener("click", addCurrent);
+$("addInput").addEventListener("keydown", function(e){ if (e.key === "Enter") addCurrent(); });
+function refreshOrganiseHint(){
+  $("organiseHintTxt").textContent = settings.organise
+    ? "Leave the time blank and ADHdeer will slot it into your day."
+    : "Organising is off \u2014 turn it on in Settings to auto-plan tasks.";
+}
+
+/* ============ edit sheet ============ */
+var editId = null;
+function openEdit(it){
+  editId = it.id;
   $("eTitle").value = it.title;
   $("eDate").value = it.date;
-  $("eTime").value = it.time || "";
-  $("eLen").value = String(it.dur);
-  setEditType(editType);
+  $("eTime").value = it.time != null ? fmtTime(it.time) : "";
+  $("eDur").value = String(it.dur || 30);
+  $("eAutoSw").classList.toggle("on", !!it.auto);
+  var seg = document.querySelectorAll("#eTypeSeg button");
+  for (var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i].getAttribute("data-t") === it.type);
   $("editWrap").classList.add("open");
 }
-function setEditType(t) {
-  editType = t;
-  $("eTask").classList.toggle("on", t === "task");
-  $("eEvent").classList.toggle("on", t === "event");
-}
-$("eTask").onclick = () => setEditType("task");
-$("eEvent").onclick = () => setEditType("event");
-$("editClose").onclick = () => $("editWrap").classList.remove("open");
-$("editWrap").onclick = e => { if (e.target === $("editWrap")) $("editWrap").classList.remove("open"); };
-$("editDel").onclick = () => {
-  items = items.filter(x => x.id !== editId);
-  $("editWrap").classList.remove("open");
-  save(); toast("Deleted.");
-};
-$("editSave").onclick = () => {
-  const it = items.find(x => x.id === editId); if (!it) { $("editWrap").classList.remove("open"); return; }
-  const title = $("eTitle").value.trim();
-  if (!title) { $("eTitle").focus(); return; }
-  if (editType === "event" && !$("eTime").value) { $("eTime").focus(); toast("Events need a start time."); return; }
-  it.title = title; it.type = editType;
-  it.date = $("eDate").value || todayKey();
-  it.time = $("eTime").value || null;
-  it.dur = parseInt($("eLen").value, 10) || 30;
-  if (it.type === "task" && it.date < todayKey()) it.done = false;
-  $("editWrap").classList.remove("open");
-  save(); toast("Saved.");
-};
+$("eTypeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  var seg = document.querySelectorAll("#eTypeSeg button");
+  for (var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i] === b);
+});
+$("eAutoSw").addEventListener("click", function(){
+  this.classList.toggle("on");
+  if (this.classList.contains("on")) $("eTime").value = "";
+});
+$("eSave").addEventListener("click", function(){
+  var it = items.find(function(x){ return x.id === editId; });
+  if (!it){ closeSheet("editWrap"); return; }
+  var type = "task";
+  var seg = document.querySelectorAll("#eTypeSeg button");
+  for (var i=0;i<seg.length;i++){ if (seg[i].classList.contains("on")) type = seg[i].getAttribute("data-t"); }
+  var nd = $("eDate").value || it.date;
+  var tv = $("eTime").value ? $("eTime").value.split(":") : null;
+  var nt = tv ? (+tv[0])*60 + (+tv[1]) : null;
+  var auto = $("eAutoSw").classList.contains("on");
+  var moving = nd !== it.date;
+  if (type === "event" && nt == null){ toast("Events need a start time."); return; }
+  it.title = $("eTitle").value.trim() || it.title;
+  it.type = type;
+  it.dur = +$("eDur").value;
+  if (nt != null){
+    it.time = nt; it.auto = false;
+  } else if (auto && type === "task"){
+    it.time = null; it.auto = true;
+    if (!moving) allocateDay(it.date, false);
+  } else {
+    it.time = null; it.auto = (type === "task" && settings.organise);
+  }
+  if (moving){
+    items = items.filter(function(x){ return x.id !== it.id; });
+    it.date = nd;
+    items.push(it);
+    if (it.time == null && it.type === "task" && it.auto) allocateDay(nd, false);
+  }
+  closeSheet("editWrap");
+  save(); render();
+  toast("Saved.");
+});
+$("eDel").addEventListener("click", function(){
+  var it = items.find(function(x){ return x.id === editId; });
+  if (!it){ closeSheet("editWrap"); return; }
+  if (!window.confirm("Delete this item?")) return;
+  items = items.filter(function(x){ return x.id !== it.id; });
+  closeSheet("editWrap");
+  save(); render();
+  toast("Deleted.");
+});
 
-/* ================= notifications ================= */
-function capNotif() {
+/* ============ sheets ============ */
+function closeSheet(id){ $(id).classList.remove("open"); }
+document.addEventListener("click", function(e){
+  var c = e.target.closest("[data-close]");
+  if (c) closeSheet(c.getAttribute("data-close"));
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape"){ ["editWrap","setWrap","helpWrap"].forEach(closeSheet); }
+});
+$("setBtn").addEventListener("click", function(){ openSettings(); $("setWrap").classList.add("open"); });
+$("helpBtn").addEventListener("click", function(){ $("helpWrap").classList.add("open"); });
+
+/* ============ settings wiring ============ */
+function swatchHTML(sel){
+  return ACCENTS.map(function(c){
+    return '<button style="background:' + c + '" class="' + (c === sel ? "on" : "") + '" data-c="' + c + '" aria-label="' + c + '"></button>';
+  }).join("");
+}
+function openSettings(){
+  var seg = document.querySelectorAll("#themeSeg button");
+  for (var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i].getAttribute("data-th") === settings.theme);
+  $("swatches").innerHTML = swatchHTML(settings.accent);
+  $("mTime").value = settings.morningTime; $("vTime").value = settings.eveningTime;
+  $("mSw").classList.toggle("on", settings.morning);
+  $("vSw").classList.toggle("on", settings.evening);
+  $("oSw").classList.toggle("on", settings.organise);
+  refreshOrganiseHint();
+}
+$("themeSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.theme = b.getAttribute("data-th"); saveSettings(); applyTheme(); openSettings();
+});
+$("swatches").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.accent = b.getAttribute("data-c"); saveSettings(); applyTheme(); openSettings();
+});
+$("mTime").addEventListener("change", function(){ settings.morningTime = this.value || "08:00"; saveSettings(); scheduleNotifications(); });
+$("vTime").addEventListener("change", function(){ settings.eveningTime = this.value || "20:00"; saveSettings(); scheduleNotifications(); });
+$("mSw").addEventListener("click", function(){ settings.morning = !settings.morning; this.classList.toggle("on", settings.morning); saveSettings(); scheduleNotifications(); });
+$("vSw").addEventListener("click", function(){ settings.evening = !settings.evening; this.classList.toggle("on", settings.evening); saveSettings(); scheduleNotifications(); });
+$("oSw").addEventListener("click", function(){ settings.organise = !settings.organise; this.classList.toggle("on", settings.organise); saveSettings(); refreshOrganiseHint(); render(); });
+$("orgNow").addEventListener("click", function(){
+  var n = allocateDay(todayKey(), true);
+  save(); render();
+  toast(n ? "Today re-organised \u2014 " + n + " task" + (n>1?"s":"") + " slotted." : "Nothing to move today.");
+});
+$("rerunSetup").addEventListener("click", function(){ closeSheet("setWrap"); openSetup(1); });
+
+/* ============ setup wizard ============ */
+var suStep = 1;
+function openSetup(step){
+  suStep = step || 1;
+  $("setupWrap").classList.add("open");
+  paintSetup();
+}
+function paintSetup(){
+  var steps = document.querySelectorAll(".setup-step");
+  for (var i=0;i<steps.length;i++) steps[i].classList.toggle("on", +steps[i].getAttribute("data-s") === suStep);
+  var dots = document.querySelectorAll(".setup-dots span");
+  for (var j=0;j<dots.length;j++) dots[j].classList.toggle("on", +dots[j].getAttribute("data-d") <= suStep);
+  $("suBack").style.display = suStep > 1 ? "flex" : "none";
+  $("suNext").textContent = suStep === 3 ? "Let\u2019s go" : "Next";
+  if (suStep === 1) $("suSwatches").innerHTML = swatchHTML(settings.accent);
+  if (suStep === 2){
+    $("suMTime").value = settings.morningTime; $("suVTime").value = settings.eveningTime;
+    $("suMSw").classList.toggle("on", settings.morning); $("suVSw").classList.toggle("on", settings.evening);
+  }
+  if (suStep === 3){
+    $("suOrgYes").classList.toggle("on", settings.organise);
+    $("suOrgNo").classList.toggle("on", !settings.organise);
+  }
+}
+var thBtns = document.querySelectorAll("#setupCard [data-th]");
+for (var ti=0; ti<thBtns.length; ti++){
+  (function(b){
+    b.addEventListener("click", function(){
+      settings.theme = b.getAttribute("data-th"); saveSettings(); applyTheme(); paintSetup();
+    });
+  })(thBtns[ti]);
+}
+$("suSwatches").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  settings.accent = b.getAttribute("data-c"); saveSettings(); applyTheme(); paintSetup();
+});
+$("suMSw").addEventListener("click", function(){ settings.morning = !settings.morning; paintSetup(); });
+$("suVSw").addEventListener("click", function(){ settings.evening = !settings.evening; paintSetup(); });
+$("suMTime").addEventListener("change", function(){ settings.morningTime = this.value || "08:00"; saveSettings(); });
+$("suVTime").addEventListener("change", function(){ settings.eveningTime = this.value || "20:00"; saveSettings(); });
+$("suOrgYes").addEventListener("click", function(){ settings.organise = true; saveSettings(); paintSetup(); });
+$("suOrgNo").addEventListener("click", function(){ settings.organise = false; saveSettings(); paintSetup(); });
+$("suBack").addEventListener("click", function(){ if (suStep > 1){ suStep--; paintSetup(); } });
+$("suNext").addEventListener("click", function(){
+  if (suStep < 3){ suStep++; paintSetup(); return; }
+  settings.setupDone = true; saveSettings();
+  $("setupWrap").classList.remove("open");
+  scheduleNotifications();
+  refreshOrganiseHint();
+  toast("You\u2019re all set. Let\u2019s get today planned.");
+});
+
+/* ============ view seg + nav ============ */
+var segBtns = document.querySelectorAll("#viewSeg button");
+for (var vi=0; vi<segBtns.length; vi++){
+  (function(b){
+    b.addEventListener("click", function(){
+      view = b.getAttribute("data-v");
+      if (view === "day") anchor = parseKey(selDay);
+      render();
+    });
+  })(segBtns[vi]);
+}
+$("prevBtn").addEventListener("click", function(){ stepView(-1); });
+$("nextBtn").addEventListener("click", function(){ stepView(1); });
+
+/* ============ notifications ============ */
+function capNotif(){
   return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
 }
-async function firstRunPermission() {
-  const P = capNotif();
-  if (!P) return;
-  try {
-    const st = await P.checkPermissions();
-    if (st.display !== "granted") await P.requestPermissions();
-    scheduleNotifications();
-  } catch (e) { /* stay silent — coach banner still works */ }
-}
-function notifId(d, morning) {
+function notifId(d, morning){
   return Number(dateKey(d).replace(/-/g, "")) * 10 + (morning ? 1 : 2);
 }
-function morningText(k) {
-  const overdue = items.filter(x => isOverdue(x)).length;
-  const tasks = itemsFor(k).filter(i => i.type === "task" && !i.done);
-  if (!tasks.length) return "Nothing planned for today yet. Open ADHdeer and add what needs doing — two minutes now saves the whole day." + (overdue ? " And you have " + overdue + " overdue." : "");
-  const first = tasks.sort((a, b) => sortKey(a) - sortKey(b))[0];
-  return "You have " + tasks.length + " task" + (tasks.length > 1 ? "s" : "") + " today" +
-    (overdue ? " (plus " + overdue + " overdue)" : "") + '. First up: \u201C' + first.title + '\u201D. Open ADHdeer and get moving.';
+function tmin(str){ var p = str.split(":"); return (+p[0])*60 + (+p[1]); }
+function morningText(k){
+  var overdue = items.filter(function(x){ return x.type === "task" && !x.done && x.date < todayKey(); }).length;
+  var tasks = itemsFor(k).filter(function(i){ return i.type === "task" && !i.done; });
+  if (!tasks.length) return "Nothing planned for today yet. Open ADHdeer and add what needs doing \u2014 two minutes now saves the whole day." + (overdue ? " And you have " + overdue + " overdue." : "");
+  var first = tasks.sort(function(a,b){ return (a.time==null?9999:a.time)-(b.time==null?9999:b.time); })[0];
+  return "You have " + tasks.length + " task" + (tasks.length>1?"s":"") + " today" + (overdue ? " (plus " + overdue + " overdue)" : "") + ". First up: \u201C" + first.title + "\u201D. Open ADHdeer and get moving.";
 }
-function eveningText(k) {
-  const todays = itemsFor(k).filter(i => i.type === "task");
-  const done = todays.filter(i => i.done).length;
-  const left = todays.filter(i => !i.done);
-  if (!todays.length) return "Today ended up unplanned. Open ADHdeer and add 2–3 tasks for tomorrow — future you will be grateful.";
-  if (!left.length) return "All " + done + " done today. That's a win — rest well. 🦌";
-  return done + " done, " + left.length + " to go: \u201C" + left.sort((a, b) => sortKey(a) - sortKey(b))[0].title + "\u201D is still waiting. Ten minutes tonight?";
+function eveningText(k){
+  var todays = itemsFor(k).filter(function(i){ return i.type === "task"; });
+  var done = todays.filter(function(i){ return i.done; }).length;
+  var left = todays.filter(function(i){ return !i.done; });
+  if (!todays.length) return "Today ended up unplanned. Open ADHdeer and add 2\u20133 tasks for tomorrow \u2014 future you will be grateful.";
+  if (!left.length) return "All " + done + " done today. That\u2019s a win \u2014 rest well.";
+  return done + " done, " + left.length + " to go: \u201C" + left[0].title + "\u201D is still waiting. Ten minutes tonight?";
 }
-async function scheduleNotifications() {
-  const P = capNotif();
+async function scheduleNotifications(){
+  var P = capNotif();
   if (!P) return;
   try {
-    const st = await P.checkPermissions();
+    var st = await P.checkPermissions();
     if (st.display !== "granted") return;
-    const old = notifIds();
-    if (old.length) await P.cancel({ notifications: old.map(id => ({ id })) });
-    const list = [];
-    const now = new Date();
-    for (let off = 0; off < 7; off++) {
-      const d = addDays(now, off);
-      const k = dateKey(d);
-      const mk = (hour, minute, morning) => {
-        if (off === 0 && now.getHours() >= hour) return;
+    var old = JSON.parse(localStorage.getItem("ADHDeerSchedIds") || "[]");
+    if (old.length) await P.cancel({ notifications: old.map(function(id){ return { id: id }; }) });
+    var list = [], now = new Date();
+    for (var off = 0; off < 7; off++){
+      var d = addDays(now, off), k = dateKey(d);
+      var mk = function(hour, minute, morning){
+        if (off === 0 && now.getHours()*60 + now.getMinutes() >= hour*60 + minute) return;
         list.push({
           id: notifId(d, morning),
-          title: morning ? "🦌 Morning kick-off" : "🦌 Evening check-in",
+          title: morning ? "ADHdeer \u00b7 Morning kick-off" : "ADHdeer \u00b7 Evening check-in",
           body: morning ? morningText(k) : eveningText(k),
-          schedule: { on: { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour, minute } }
+          schedule: { on: { year: d.getFullYear(), month: d.getMonth()+1, day: d.getDate(), hour: hour, minute: minute } }
         });
       };
-      mk(8, 0, true);   // morning kick-off 08:00
-      mk(20, 0, false); // evening check-in 20:00
+      if (settings.morning){ var mt = tmin(settings.morningTime); mk(Math.floor(mt/60), mt%60, true); }
+      if (settings.evening){ var vt = tmin(settings.eveningTime); mk(Math.floor(vt/60), vt%60, false); }
     }
-    if (list.length) { await P.schedule({ notifications: list }); localStorage.setItem("ADHDeerSchedIds", JSON.stringify(list.map(n => n.id))); }
-  } catch (e) { /* notifications are best-effort */ }
+    if (list.length){
+      await P.schedule({ notifications: list });
+      localStorage.setItem("ADHDeerSchedIds", JSON.stringify(list.map(function(n){ return n.id; })));
+    }
+  } catch(e) { /* notifications are best-effort */ }
+}
+async function firstRunPermission(){
+  var P = capNotif();
+  if (!P) return;
+  try {
+    var st = await P.checkPermissions();
+    if (st.display !== "granted") await P.requestPermissions();
+    scheduleNotifications();
+  } catch(e) { /* stay silent */ }
 }
 
-/* ================= render + boot ================= */
-function render() {
-  renderCoach();
-  if (tab === "cal") renderCalendar(); else renderTasks();
-}
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) { renderAddBar(); render(); }
+/* ============ boot ============ */
+applyTheme();
+refreshOrganiseHint();
+render();
+firstRunPermission();
+scheduleNotifications();
+if (!settings.setupDone) openSetup(1);
+
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden){ applyTheme(); refreshOrganiseHint(); render(); scheduleNotifications(); }
 });
-$("addBar").addEventListener("click", firstRunPermission, { once: true });
-renderAddBar(); render(); scheduleNotifications();
 })();
 </script>
 </body>
