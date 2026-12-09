@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ee" id="metaTheme">
 <meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADHDeer">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>ADHDeer</title>
 <style>
 /* Pixelify Sans pixel font (c) Stefie Justprince, SIL Open Font Licence 1.1, via google/fonts */
@@ -560,7 +567,7 @@
       <button class="dtile" id="dHelp"><svg class="ic"><use href="#i-help"/></svg><span>Help</span></button>
     </div>
     <div class="d-foot"><svg class="ic d-foot-deer" aria-hidden="true"><use href="#i-deer"/></svg> make tasks highly doe-able.</div>
-    <div class="d-foot d-ver">ADHDeer v1.6.2</div>
+    <div class="d-foot d-ver">ADHDeer v1.7.0</div>
   </nav>
 </div>
 
@@ -828,6 +835,7 @@
   </div>
   <div class="pg-body">
     <p class="help-intro">ADHDeer is your accountability buddy. It checks in every morning and evening, and keeps your day on one simple page.</p>
+    <p class="help-intro"><b>On iPhone or iPad?</b> Open this site in Safari, tap the Share button, then <b>Add to Home Screen</b> &#8212; ADHDeer installs and runs full-screen just like an app.</p>
 
     <div class="help-sec">
       <h3><svg class="ic"><use href="#i-plus"/></svg>Tasks and events</h3>
@@ -2640,8 +2648,15 @@ if (!settings.setupDone) openSetup(1);
 document.addEventListener("visibilitychange", function(){
   if (!document.hidden){ applyTheme(); render(); scheduleNotifications(); }
 });
+
+/* hosted web app (adhdeer.app): cache for offline use, so it installs from Safari
+   with Add to Home Screen. Never runs inside the Android app. */
+if (!window.Capacitor && "serviceWorker" in navigator && location.protocol === "https:"){
+  try { navigator.serviceWorker.register("sw.js"); } catch(e){}
+}
 })();
 </script>
 </body>
 </html>
+
 
