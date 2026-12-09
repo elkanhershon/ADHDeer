@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)));
 const SRC = path.join(root, 'vector.png');
-const OUT_DIR = path.join(root, 'www');
+const OUT_DIRS = [root, path.join(root, 'www')]; /* root serves GitHub Pages, www/ is the Capacitor webDir */
 
 /* ---- decode PNG ---- */
 function decodePng(file) {
@@ -120,7 +120,9 @@ for (const n of [180, 192, 512]) {
       out[di + 3] = img.bpp === 4 ? img.px[si + 3] : 255;
     }
   }
-  const file = path.join(OUT_DIR, `icon-${n}.png`);
-  fs.writeFileSync(file, encodePng(n, n, out));
-  console.log(`wrote ${path.relative(root, file)} (${n}x${n})`);
+  for (const dir of OUT_DIRS) {
+    const file = path.join(dir, `icon-${n}.png`);
+    fs.writeFileSync(file, encodePng(n, n, out));
+    console.log(`wrote ${path.relative(root, file)} (${n}x${n})`);
+  }
 }

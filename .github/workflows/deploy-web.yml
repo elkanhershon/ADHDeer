@@ -1,26 +1,17 @@
-name: Deploy web app to GitHub Pages
+name: Generate PWA icons
 
 on:
   push:
     branches: [main]
-    paths: ["www/**", "make-icons.mjs", ".github/workflows/deploy-web.yml"]
+    paths: ["make-icons.mjs", ".github/workflows/deploy-web.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: write
 
 jobs:
-  deploy:
+  icons:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,9 +19,14 @@ jobs:
           node-version: 22
       - name: Generate PWA icons from the logo
         run: node make-icons.mjs
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: www
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Commit icons (repo root is what GitHub Pages serves)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon-180.png icon-192.png icon-512.png www/icon-180.png www/icon-192.png www/icon-512.png
+          if git diff --cached --quiet; then
+            echo "Icons unchanged"
+          else
+            git commit -m "chore: rebuild PWA icons from logo"
+            git push
+          fi
