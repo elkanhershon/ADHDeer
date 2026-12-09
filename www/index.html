@@ -234,10 +234,10 @@
   .srow .ic{color:var(--accent); width:20px; height:20px;}
   .srow .sl{flex:1; font-weight:600; font-size:15.5px; min-width:140px;}
   .srow .sl small{display:block; font-weight:400; color:var(--mut); font-size:13px; margin-top:2px; line-height:1.45;}
-  .sw{width:52px; height:30px; border-radius:4px; background:var(--line); position:relative; transition:background .15s; flex:0 0 auto;}
-  .sw::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:2px; background:var(--card); transition:left .15s; box-shadow:1px 1px 0 rgba(0,0,0,.2);}
-  .sw.on{background:var(--accent);}
-  .sw.on::after{left:25px;}
+  .sw{width:54px; height:30px; border-radius:0; border:2px solid var(--line); background:var(--grid); position:relative; transition:background .15s; flex:0 0 auto;}
+  .sw::after{content:""; position:absolute; top:3px; left:3px; width:22px; height:20px; border-radius:0; background:var(--card); border:2px solid var(--line); transition:left .15s; box-shadow:2px 2px 0 var(--shadow);}
+  .sw.on{background:var(--accent); border-color:var(--accent);}
+  .sw.on::after{left:24px; background:var(--accent-ink); border-color:var(--accent);}
   .stime{border:1.5px solid var(--line); border-radius:4px; background:var(--paper); padding:9px 10px; font-size:15px; min-height:44px;}
   .sheet .actions{margin-top:16px;}
   .actions{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
@@ -309,6 +309,14 @@
   .dtile.on{border-color:var(--accent);}
   .dtile.on span, .dtile.on .ic{color:var(--accent);}
   .d-foot{margin-top:16px; font-family:var(--pix); font-size:10px; color:var(--mut); letter-spacing:.5px;}
+  /* help page: card sections */
+  .help-intro{font-size:14.5px; line-height:1.6; margin:0 0 14px;}
+  .help-sec{border:2px solid var(--line); background:var(--card); border-radius:0; padding:14px 14px 10px; margin-bottom:12px; box-shadow:var(--shadow);}
+  .help-sec h3{margin:0 0 8px; font-family:var(--pix); font-size:14px; letter-spacing:1px; text-transform:uppercase; color:var(--accent); display:flex; align-items:center; gap:8px;}
+  .help-sec h3 .ic{width:17px; height:17px;}
+  .help-sec ul{margin:0; padding-left:18px; font-size:14.5px; line-height:1.65;}
+  .help-sec li{margin-bottom:7px;}
+  .help-sec li:last-child{margin-bottom:2px;}
   .d-foot.d-ver{margin-top:4px; opacity:.75;}
 
   /* ---- notes (Keep-style) ---- */
@@ -430,13 +438,14 @@
   .cdd-opt .dot.none{background:var(--paper); border-color:var(--line);}
   .cdd-opt.on{background:var(--accent-bg); color:var(--accent);}
   /* deer logo, tinted with the theme accent */
-  .deer-h{width:26px; height:26px; color:var(--accent); margin-right:-2px;}
-  .d-deer{width:30px; height:30px; color:var(--accent); flex:0 0 auto;}
-  .d-foot-deer{width:14px; height:14px; color:var(--accent); vertical-align:-2px; display:inline-block;}
+  /* the deer is 17x21: keep its true aspect so it never squashes */
+  .deer-h{width:24px; height:30px; color:var(--accent); margin-right:-2px;}
+  .d-deer{width:28px; height:35px; color:var(--accent); flex:0 0 auto;}
+  .d-foot-deer{width:13px; height:16px; color:var(--accent); vertical-align:-3px; display:inline-block;}
   .d-foot{display:flex; align-items:center; gap:6px;}
-  .logo-big.deer{height:76px; width:76px; color:var(--accent); display:block; margin:0 auto 14px;}
+  .logo-big.deer{height:96px; width:78px; color:var(--accent); display:block; margin:0 auto 14px;}
   .deer-empty{text-align:center; padding:16px 8px 10px; color:var(--mut);}
-  .deer-empty .ic{display:block; width:34px; height:34px; margin:0 auto 8px; color:var(--accent);}
+  .deer-empty .ic{display:block; width:32px; height:40px; margin:0 auto 8px; color:var(--accent);}
   /* ==== pixel skin: square corners, hard shadows, pixel type on controls ==== */
   .btn,.chip,.dtile,.hbtn,.nbtn,.seg,.wk-row button,.pg-save,.stime,.fin,
   .note-card,.list-card,.srow,.os,.vrow,#coach,#toast,.reorg,.blk,.tg-head .hc .dn2,.cdd-btn,.cdd-panel,
@@ -453,6 +462,9 @@
   .trow .badge,.coach-badge{font-family:var(--pix); letter-spacing:.5px;}
   .pg-bigtitle,#nTitle,#ePgTitle{font-family:var(--pix);}
   .tg-head .hc .dn,.dn2{font-family:var(--pix);}
+  /* pixel type on every control: segmented buttons, option cards, time fields, setup title */
+  .seg,.seg button,.os>span,.sl,.stime,.fin,#suTitle{font-family:var(--pix); letter-spacing:.3px;}
+  .os small,.sl small{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; letter-spacing:0;}
   #addOpenBtn{width:100%; min-height:54px; font-size:16.5px; margin-bottom:14px; box-shadow:var(--shadow);}
   /* repeat editor: weekday circles */
   .wk-row{display:flex; gap:8px; margin-top:2px;}
@@ -472,7 +484,7 @@
 <!-- pixelarticons v2.4.2 - MIT licence (c) Gerrit Halfmann, pixelarticons.com -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></symbol>
-  <symbol id="i-deer" viewBox="0 0 20 20"><path d="M8 3h1v1h-1zM13 3h1v1h-1zM8 4h3v1h-3zM12 4h1v1h-1zM8 5h4v1h-4zM4 6h5v1h-5zM5 7h3v1h-3zM6 8h2v1h-2zM6 9h2v1h-2zM6 10h8v1h-8zM6 11h9v1h-9zM6 12h9v1h-9zM6 13h9v1h-9zM6 14h1v1h-1zM8 14h1v1h-1zM12 14h2v1h-2zM8 15h1v1h-1zM13 15h2v1h-2zM8 16h1v1h-1zM12 16h4v1h-4z"/></symbol>
+  <symbol id="i-deer" viewBox="0 0 17 21"><path d="M12 0h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM12 1h1v1h-1zM6 2h3v1h-3zM11 2h1v1h-1zM5 3h6v1h-6zM4 4h2v1h-2zM0 5h7v1h-7zM1 6h4v1h-4zM2 7h3v1h-3zM2 8h3v1h-3zM2 9h3v1h-3zM2 10h12v1h-12zM2 11h13v1h-13zM2 12h13v1h-13zM2 13h13v1h-13zM2 14h13v1h-13zM2 15h2v1h-2zM5 15h2v1h-2zM10 15h5v1h-5zM2 16h2v1h-2zM5 16h2v1h-2zM11 16h3v1h-3zM2 17h1v1h-1zM5 17h2v1h-2zM12 17h3v1h-3zM2 18h1v1h-1zM6 18h1v1h-1zM12 18h4v1h-4zM2 19h1v1h-1zM6 19h1v1h-1zM10 19h6v1h-6zM6 20h1v1h-1zM11 20h1v1h-1zM14 20h1v1h-1z"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7z"/></symbol>
   <symbol id="i-calwk" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7zm0 10h10v2H7zm0 4h10v2H7z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></symbol>
@@ -548,7 +560,7 @@
       <button class="dtile" id="dHelp"><svg class="ic"><use href="#i-help"/></svg><span>Help</span></button>
     </div>
     <div class="d-foot"><svg class="ic d-foot-deer" aria-hidden="true"><use href="#i-deer"/></svg> make tasks highly doe-able.</div>
-    <div class="d-foot d-ver">ADHDeer v1.6.1</div>
+    <div class="d-foot d-ver">ADHDeer v1.6.2</div>
   </nav>
 </div>
 
@@ -815,15 +827,60 @@
     <div class="pg-title">How ADHDeer works</div>
   </div>
   <div class="pg-body">
-    <p style="font-size:14px;">ADHDeer is your accountability buddy. It checks in every morning and evening, and keeps your day on one simple page.</p>
-    <ul style="font-size:14px; padding-left:20px; line-height:1.7;">
-      <li><b>Add a task or event</b> with the big green button (or the menu). In the editor you can set the time, how long it takes, how it repeats, a reminder, a colour, a location and a description. Leave the time blank and ADHDeer will slot the task into your day for you.</li>
-      <li><b>Tap any block or row</b> to edit or delete it, or tick it off.</li>
-      <li><b>Switch views</b> between day, 3-day, week, month and agenda in the Calendar section of the menu.</li>
-      <li><b>The menu</b> (top-left) holds everything else: Notes for quick plain-text thoughts, Lists, Voice notes, the calendar importer, Settings and this page.</li>
-      <li><b>Import calendar items</b> moves events in and out: import an appointment attachment from an email, or export your calendar for Outlook, Google or Proton.</li>
-      <li><b>Alerts</b> keep you honest: one to plan the day, one to close it out, plus optional gentle nudges. Settings shows how many reminders are scheduled, and the test button checks they arrive.</li>
-    </ul>
+    <p class="help-intro">ADHDeer is your accountability buddy. It checks in every morning and evening, and keeps your day on one simple page.</p>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-plus"/></svg>Tasks and events</h3>
+      <ul>
+        <li><b>Add a task or event</b> with the big green button on the home page (or the same option at the top of the menu).</li>
+        <li>In the editor you can set the time, how long it takes, how it repeats, a reminder, a colour, a location and a description.</li>
+        <li>Leave the time blank and ADHDeer will slot the task into your day for you.</li>
+        <li>Tap <b>How long will this take?</b> on a task and ADHDeer guesses the length from what it's called &#8212; tap <b>Use this length</b> to apply it. Tasks only, events don't need it.</li>
+        <li><b>Tap any block or row</b> to edit or delete it, or tick it off.</li>
+        <li><b>Re-organise</b> reshuffles today's un-done tasks into fresh slots.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-cal"/></svg>Calendar</h3>
+      <ul>
+        <li><b>Switch views</b> between day, 3-day, week, month and agenda in the Calendar section of the menu.</li>
+        <li>Every item can have a colour from the <b>Colour</b> dropdown in the editor, so you can spot things at a glance.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-note"/></svg>Notes, lists and voice</h3>
+      <ul>
+        <li><b>Notes</b> are plain and simple: a title and your text, nothing else to get in the way.</li>
+        <li><b>Lists</b> keep checklists and simple lists, with a done count on each card.</li>
+        <li><b>Voice notes</b> record quick memos up to 3 minutes, stored on this device only.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-ics"/></svg>Import calendar items</h3>
+      <ul>
+        <li><b>Import calendar items</b> moves events in and out: import an appointment attachment from an email, or export your calendar for Outlook, Google or Proton.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-bell"/></svg>Alerts</h3>
+      <ul>
+        <li><b>Alerts</b> keep you honest: one to plan the day, one to close it out, plus optional gentle nudges.</li>
+        <li>Settings shows how many reminders are scheduled, and the test button checks they arrive.</li>
+      </ul>
+    </div>
+
+    <div class="help-sec">
+      <h3><svg class="ic"><use href="#i-sun"/></svg>The look</h3>
+      <ul>
+        <li>Pick <b>Light, Dark or Follow my phone</b> and an accent colour in Settings &#8212; the whole app, deer included, follows along.</li>
+      </ul>
+    </div>
+
+    <p class="help-intro" style="text-align:center; margin-top:2px;"><b>make tasks highly doe-able.</b></p>
     <div class="actions"><button class="btn primary" data-back>Got it</button></div>
   </div>
 </div>
