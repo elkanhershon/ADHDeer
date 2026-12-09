@@ -12,11 +12,14 @@
     --line:#e5e0d5; --grid:#efeadd; --shadow:3px 3px 0 rgba(60,55,40,.10);
     --accent:#3d7a4f; --accent-bg:#eef3ee; --accent-ink:#ffffff;
     --ok:#3d7a4f; --evt:#2e6e8e;
+    --rad:3px; --rad-lg:5px; --bw:1.5px;
+    --pix:"Courier New","Cascadia Mono","Lucida Console",monospace;
   }
   body.dark{
     --paper:#17191c; --card:#212429; --ink:#ece9e2; --mut:#9aa0a8;
     --line:#32363c; --grid:#26292e; --shadow:3px 3px 0 rgba(0,0,0,.40);
   }
+  .pix{font-family:var(--pix);}
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   html,body{margin:0; padding:0;}
   body{
@@ -32,8 +35,10 @@
     display:flex; align-items:center; gap:10px;
     padding:calc(14px + env(safe-area-inset-top)) 2px 8px;
   }
-  header img{height:36px; width:auto; image-rendering:pixelated;}
-  header h1{font-size:20px; line-height:36px; margin:0; font-weight:700; letter-spacing:.2px; flex:1;}
+  header h1{
+    font-family:var(--pix); font-size:22px; line-height:36px; margin:0;
+    font-weight:700; letter-spacing:2px; flex:1; text-transform:uppercase;
+  }
   .hbtn{
     width:36px; height:36px; border-radius:4px; display:flex;
     align-items:center; justify-content:center; color:var(--mut); background:var(--card);
@@ -91,9 +96,10 @@
   }
   .nbtn .ic{width:16px; height:16px;}
   #viewTitle{flex:1; text-align:center; font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  #viewSeg{display:flex; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:2px; margin-bottom:10px;}
+  #viewSeg{display:flex; background:var(--card); border:1px solid var(--line); border-radius:var(--rad); padding:2px; margin-bottom:10px;}
   #viewSeg button{
-    flex:1; padding:7px 0; border-radius:3px; font-size:13px; color:var(--mut); font-weight:600;
+    flex:1; padding:7px 0; border-radius:2px; font-family:var(--pix); font-size:12px; color:var(--mut); font-weight:700;
+    letter-spacing:.5px; text-transform:uppercase;
   }
   #viewSeg button.on{background:var(--accent); color:var(--accent-ink);}
   #gridWrap{
@@ -144,11 +150,16 @@
   .m-cell.today{border-color:var(--accent); color:var(--accent);}
   .m-cell.sel{text-decoration:underline; text-underline-offset:3px;}
   #lists{margin-top:14px;}
-  .sec-h{display:flex; align-items:center; gap:8px; margin:14px 2px 6px; font-size:12px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--mut);}
+  .sec-h{
+    display:flex; align-items:center; gap:8px; margin:14px 2px 6px;
+    font-family:var(--pix); font-size:12px; font-weight:700; letter-spacing:1.5px;
+    text-transform:uppercase; color:var(--mut);
+  }
+  .sec-h::after{content:""; flex:1; border-top:1px dashed var(--line); margin-left:2px;}
   .sec-h .reorg{
     margin-left:auto; display:flex; align-items:center; gap:5px; font-size:12px;
     color:var(--accent); text-transform:none; letter-spacing:0; font-weight:600;
-    border:1px solid var(--line); background:var(--card); border-radius:999px; padding:4px 10px;
+    border:1px solid var(--line); background:var(--card); border-radius:var(--rad); padding:4px 10px;
   }
   .sec-h .reorg .ic{width:13px; height:13px;}
   .trow{
@@ -168,8 +179,8 @@
   .trow .tm{font-size:12px; color:var(--mut); display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
   .trow .tm .ic{width:12px; height:12px;}
   .trow .badge{
-    font-size:10px; font-weight:700; color:var(--accent); border:1px solid var(--accent);
-    border-radius:999px; padding:1px 6px; letter-spacing:.3px;
+    font-family:var(--pix); font-size:10px; font-weight:700; color:var(--accent); border:1px solid var(--accent);
+    border-radius:var(--rad); padding:1px 6px; letter-spacing:.5px; text-transform:uppercase;
   }
   .trow .evic{color:var(--evt); border-color:var(--evt);}
   .trow .chev{color:var(--mut);}
@@ -283,10 +294,93 @@
   .setup-dots span.on{background:var(--accent);}
   #toast{
     position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(20px);
-    background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:4px;
+    background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:var(--rad);
     font-size:13.5px; opacity:0; transition:all .25s; z-index:80; pointer-events:none; max-width:88vw; text-align:center;
   }
   #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  /* ---- burger drawer (krillion menu style) ---- */
+  #drawerWrap{position:fixed; inset:0; z-index:50; display:none;}
+  #drawerWrap.open{display:block;}
+  #drawerWrap .bg{position:absolute; inset:0; background:rgba(10,12,8,.55);}
+  #drawer{
+    position:absolute; top:0; bottom:0; left:0; width:min(84vw,330px);
+    background:var(--paper); border-right:2px solid var(--line);
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));
+    overflow:auto; transform:translateX(-103%); transition:transform .18s steps(4);
+  }
+  #drawerWrap.open #drawer{transform:none;}
+  .d-head{display:flex; align-items:flex-start; gap:8px; margin-bottom:14px;}
+  .d-kicker{display:block; font-family:var(--pix); font-size:11px; letter-spacing:2px; color:var(--mut); text-transform:uppercase;}
+  .d-title{display:block; font-family:var(--pix); font-size:26px; font-weight:700; letter-spacing:3px; text-transform:uppercase;}
+  .d-head .hbtn{margin-left:auto;}
+  .d-label{
+    font-family:var(--pix); font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--mut); margin:10px 2px 8px; display:flex; align-items:center; gap:8px;
+  }
+  .d-label::after{content:""; flex:1; border-top:1px dashed var(--line);}
+  .d-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .dtile{
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    border:2px solid var(--line); border-radius:var(--rad); background:var(--card);
+    padding:14px 6px 11px; color:var(--mut); box-shadow:var(--shadow);
+  }
+  .dtile .ic{width:20px; height:20px; color:var(--ink);}
+  .dtile span{font-family:var(--pix); font-size:11px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase;}
+  .dtile:active{border-color:var(--accent); color:var(--accent);}
+  .dtile.on{border-color:var(--accent);}
+  .dtile.on span, .dtile.on .ic{color:var(--accent);}
+  .d-foot{margin-top:16px; font-family:var(--pix); font-size:11px; color:var(--mut); letter-spacing:1px;}
+
+  /* ---- notes overhaul (keep/obsidian style) ---- */
+  #notesCards{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;}
+  .note-card{margin-bottom:0; border-width:var(--bw); border-radius:var(--rad-lg);}
+  .note-card .note-snippet{white-space:normal; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; line-height:1.45; max-height:7.2em;}
+  .md-toolbar{
+    display:flex; gap:4px; flex-wrap:wrap; border:1px solid var(--line); border-radius:var(--rad);
+    background:var(--card); padding:5px; margin-bottom:8px;
+  }
+  .md-toolbar button{
+    min-width:32px; height:30px; padding:0 7px; border:1px solid var(--line); border-radius:var(--rad);
+    background:var(--paper); font-family:var(--pix); font-size:12.5px; font-weight:700; color:var(--ink);
+  }
+  .md-toolbar button:active{background:var(--accent-bg); border-color:var(--accent); color:var(--accent);}
+  #nPreview{
+    border:1px solid var(--line); border-radius:var(--rad); background:var(--card);
+    padding:10px 12px; font-size:14.5px; line-height:1.6; min-height:36vh; overflow:auto;
+  }
+  #nPreview h1,#nPreview h2,#nPreview h3{margin:.6em 0 .3em; line-height:1.3;}
+  #nPreview h1{font-size:19px;} #nPreview h2{font-size:16.5px;} #nPreview h3{font-size:15px;}
+  #nPreview code{font-family:var(--pix); background:var(--paper); border:1px solid var(--line); border-radius:2px; padding:0 4px; font-size:13px;}
+  #nPreview blockquote{margin:.5em 0; padding:2px 0 2px 12px; border-left:3px solid var(--accent); color:var(--mut);}
+  #nPreview mark{background:#d8c95a; color:#2c2a26; padding:0 3px; border-radius:2px;}
+  body.dark #nPreview mark{background:#6b6222; color:#ece9e2;}
+  #nPreview ul,#nPreview ol{margin:.4em 0; padding-left:22px;}
+  #nPreview .cbx{display:inline-block; width:13px; height:13px; border:1.5px solid var(--accent); border-radius:2px; vertical-align:-2px; margin-right:6px;}
+  #nPreview .cbx.on{background:var(--accent);}
+  .mode-switch{display:flex; gap:6px;}
+  .mode-switch button{flex:1; padding:8px 0; border:1px solid var(--line); border-radius:var(--rad); background:var(--card); font-family:var(--pix); font-size:12px; color:var(--mut); font-weight:700; letter-spacing:.5px; text-transform:uppercase;}
+  .mode-switch button.on{border-color:var(--accent); color:var(--accent); background:var(--accent-bg);}
+  .lc-prog{height:5px; border:1px solid var(--line); border-radius:2px; background:var(--paper); margin-top:7px; overflow:hidden;}
+  .lc-prog i{display:block; height:100%; background:var(--accent);}
+
+  /* ---- voice notes ---- */
+  .vrow{
+    display:flex; align-items:center; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:var(--rad-lg); padding:10px 12px; margin-bottom:8px; box-shadow:var(--shadow);
+  }
+  .vrow audio{flex:1; min-width:0; height:36px;}
+  .vmeta{font-family:var(--pix); font-size:11px; color:var(--mut); letter-spacing:.5px; text-transform:uppercase; flex:0 0 auto;}
+  .vtime{font-family:var(--pix); font-size:15px; font-weight:700; letter-spacing:1px;}
+  #voiceRec.rec{border-color:#c0392b; color:#c0392b; background:var(--card);}
+  .hint{font-size:12.5px; color:var(--mut); margin:6px 2px 10px; line-height:1.5;}
+
+  /* ---- .ics sheet ---- */
+  #icsWrap .btn{justify-content:center;}
+  #notifStat{font-size:12px; color:var(--mut); margin-top:6px; line-height:1.5;}
+  #notifStat .ok{color:var(--accent); font-weight:600;}
+  #notifStat .warn{color:#c0392b; font-weight:600;}
+  body.dark #notifStat .warn{color:#e57368;}
 </style>
 </head>
 <body>
@@ -319,16 +413,51 @@
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="M4 2h16v2H4zm0 18h16v2H4zM20 4h2v16h-2zM2 4h2v16H2zm9 2h2v8h-2zm0 10h2v2h-2z"/></symbol>
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M2 4h2v16H2zm18 0h2v12h-2zM4 2h16v2H4zm14 14h2v2h-2zm-2 2h2v2h-2zM4 20h12v2H4zm10-8h6v2h-6zm-2 2h2v6h-2z"/></symbol>
   <symbol id="i-lists" viewBox="0 0 24 24"><path d="M4 2h16v2H4zm2 5h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-4 4h2v2H6zm4 0h8v2h-8zm-6 5h16v2H4zM2 4h2v16H2zm18 0h2v16h-2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h18v2H3z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><path d="M9 2h6v10H9zM7 8h2v5H7zm8 0h2v5h-2zm-4 7h2v3h-2zm-2 3h6v2H9z"/></symbol>
+  <symbol id="i-ics" viewBox="0 0 24 24"><path d="M11 2h2v10h-2zM7 10h2v2H7zm8 0h2v2h-2zm-4 4h2v2h-2zm-2 2h2v2H9zm4 0h2v2h-2zM4 19h16v2H4z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4h2v16H7zm2 2h2v12H9zm2 2h2v8h-2zm2 2h2v4h-2z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></symbol>
+  <symbol id="i-note-list" viewBox="0 0 24 24"><path d="M2 4h2v16H2zm18 0h2v12h-2zM4 2h16v2H4zM8 7h8v2H8zm-2 5h10v2H6zm2 5h6v2H8z"/></symbol>
 </svg>
 
 <header>
-  <img src="logo.png" alt="ADHDeer">
+  <button class="hbtn" id="menuBtn" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
   <h1>ADHDeer</h1>
-  <button class="hbtn" id="helpBtn" aria-label="Help"><svg class="ic"><use href="#i-help"/></svg></button>
-  <button class="hbtn" id="setBtn" aria-label="Settings"><svg class="ic"><use href="#i-sliders"/></svg></button>
 </header>
 
 <div id="coach"><svg class="ic"><use href="#i-bell-ring"/></svg><div id="coachTxt"></div></div>
+
+<div id="drawerWrap">
+  <div class="bg" data-close="drawerWrap"></div>
+  <nav id="drawer" aria-label="Main menu">
+    <div class="d-head">
+      <div>
+        <span class="d-kicker">ADHDeer</span>
+        <span class="d-title">Menu</span>
+      </div>
+      <button class="hbtn" data-close="drawerWrap" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="d-label">Calendar</div>
+    <div class="d-grid">
+      <button class="dtile" id="dToday"><svg class="ic"><use href="#i-cal"/></svg><span>Today</span></button>
+      <button class="dtile" id="dAgenda"><svg class="ic"><use href="#i-calwk"/></svg><span>Agenda</span></button>
+    </div>
+    <div class="d-label">Create</div>
+    <div class="d-grid">
+      <button class="dtile" id="dNotes"><svg class="ic"><use href="#i-note"/></svg><span>Notes</span></button>
+      <button class="dtile" id="dLists"><svg class="ic"><use href="#i-lists"/></svg><span>Lists</span></button>
+      <button class="dtile" id="dVoice"><svg class="ic"><use href="#i-mic"/></svg><span>Voice</span></button>
+      <button class="dtile" id="dIcs"><svg class="ic"><use href="#i-ics"/></svg><span>.ics</span></button>
+    </div>
+    <div class="d-label">App</div>
+    <div class="d-grid">
+      <button class="dtile" id="dSet"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span></button>
+      <button class="dtile" id="dHelp"><svg class="ic"><use href="#i-help"/></svg><span>Help</span></button>
+    </div>
+    <div class="d-foot">one day at a time.</div>
+  </nav>
+</div>
 
 <div id="addCard">
   <button id="addToggle" type="button" aria-expanded="true">
@@ -486,6 +615,7 @@
           <option value="180">Every 3 hours</option>
         </select>
       </div>
+      <div id="notifStat"></div>
     </div>
 
     <div class="frow">
@@ -515,8 +645,9 @@
       <li><b>Add</b> tasks and events at the top. Leave the time blank and ADHDeer will slot the task into your day for you.</li>
       <li><b>Tap any block or row</b> to edit or delete it, or tick it off.</li>
       <li><b>Switch views</b> between day, 3-day, week, month and agenda. Your task list is always underneath.</li>
-      <li><b>Notes and Lists</b> live under your tasks &#8212; jot down anything, or keep checklists, just like the old app.</li>
-      <li><b>Alerts</b> keep you honest: one to plan the day, one to close it out, plus optional gentle nudges. Change them in Settings, and use the test button if they seem quiet.</li>
+      <li><b>The menu</b> (top-left) holds everything else: Notes with markdown formatting and preview, Lists, Voice notes, the .ics calendar importer/exporter, Settings and this page.</li>
+      <li><b>.ics files</b> move events in and out: import an appointment attachment from an email, or export your calendar for Outlook, Google or Proton.</li>
+      <li><b>Alerts</b> keep you honest: one to plan the day, one to close it out, plus optional gentle nudges. Settings shows how many reminders are scheduled, and the test button checks they arrive.</li>
     </ul>
     <div class="actions"><button class="btn primary" data-close="helpWrap">Got it</button></div>
   </div>
@@ -578,12 +709,31 @@
     </div>
     <div id="notesEditor" style="display:none">
       <div class="frow">
-        <label for="nTitle">Title</label>
-        <input class="fin" id="nTitle" type="text" placeholder="Note title" autocomplete="off">
+        <input class="fin" id="nTitle" type="text" placeholder="Title" autocomplete="off" style="font-weight:700; font-size:17px;">
+      </div>
+      <div class="md-toolbar" id="nToolbar">
+        <button data-md="h" title="Heading">H</button>
+        <button data-md="b" title="Bold"><b>B</b></button>
+        <button data-md="i" title="Italic"><i>I</i></button>
+        <button data-md="s" title="Strikethrough"><s>S</s></button>
+        <button data-md="code" title="Code">&lt;&gt;</button>
+        <button data-md="hl" title="Highlight">&#9612;&#9612;</button>
+        <button data-md="ul" title="Bullet list">&bull;&ndash;</button>
+        <button data-md="num" title="Numbered list">1.</button>
+        <button data-md="cb" title="Checkbox">&#9744;</button>
+        <button data-md="q" title="Quote">&ldquo;&rdquo;</button>
+        <button data-md="link" title="Link">&#128279;</button>
+        <button data-md="hr" title="Divider">&#8212;</button>
       </div>
       <div class="frow">
-        <label for="nBody">Note</label>
-        <textarea class="fin" id="nBody" placeholder="Write freely &#8212; # headings, **bold**, - lists, - [ ] checkboxes all work"></textarea>
+        <div class="mode-switch" id="nMode">
+          <button data-m="write" class="on">Write</button>
+          <button data-m="preview">Preview</button>
+        </div>
+      </div>
+      <div class="frow">
+        <textarea class="fin" id="nBody" placeholder="Write freely &#8212; # headings, **bold**, - lists, - [ ] checkboxes all work" style="min-height:36vh; resize:vertical; line-height:1.55;"></textarea>
+        <div id="nPreview" style="display:none"></div>
       </div>
       <div class="actions">
         <button class="btn danger" id="noteDel"><svg class="ic"><use href="#i-trash"/></svg>Delete</button>
@@ -591,6 +741,38 @@
         <button class="btn primary" id="noteSave"><svg class="ic"><use href="#i-check"/></svg>Save</button>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="wrap" id="voiceWrap">
+  <div class="bg" data-close="voiceWrap"></div>
+  <div class="sheet">
+    <h2><svg class="ic"><use href="#i-mic"/></svg>Voice notes</h2>
+    <p class="hint">Leave yourself a quick voice memo &#8212; thoughts, reminders, anything. Recordings stay on this device. Max 3 minutes each.</p>
+    <div class="frow">
+      <div class="actions" style="margin-top:0; align-items:center;">
+        <button class="btn primary" id="voiceRec"><svg class="ic"><use href="#i-mic"/></svg><span id="voiceRecTxt">Record</span></button>
+        <span class="vtime" id="voiceTimer" style="display:none">00:00</span>
+      </div>
+    </div>
+    <div id="voiceList"></div>
+  </div>
+</div>
+
+<div class="wrap" id="icsWrap">
+  <div class="bg" data-close="icsWrap"></div>
+  <div class="sheet">
+    <h2><svg class="ic"><use href="#i-ics"/></svg>Calendar file (.ics)</h2>
+    <p class="hint">Move events in and out of ADHDeer as plain-text .ics files &#8212; the format Outlook, Google Calendar and Proton Calendar all speak. Get events from an email attachment, or hand your schedule to another app.</p>
+    <div class="frow">
+      <button class="btn primary" id="icsImport" style="width:100%"><svg class="ic"><use href="#i-plus"/></svg>Import from a .ics file</button>
+    </div>
+    <div class="frow">
+      <button class="btn" id="icsExport" style="width:100%"><svg class="ic"><use href="#i-ics"/></svg>Export my calendar</button>
+      <button class="btn" id="icsCopy" style="width:100%; margin-top:8px;"><svg class="ic"><use href="#i-note"/></svg>Copy .ics as text</button>
+    </div>
+    <input type="file" id="icsFile" accept=".ics,text/calendar,text/plain" style="display:none">
+    <div class="actions"><button class="btn primary" data-close="icsWrap">Done</button></div>
   </div>
 </div>
 
@@ -911,7 +1093,7 @@ function rowHTML(it){
   var meta = [];
   if (it.time != null) meta.push(icon("clock") + " " + fmtTime(it.time) + " &#8211; " + fmtTime(endOf(it)));
   if (isTask && it.auto && it.time != null) meta.push('<span class="badge">planned</span>');
-  if (it.time == null) meta.push(isTask ? "no time yet" : "no time set");
+  if (it.time == null) meta.push(isTask ? "no time yet" : (it.allday ? "all day" : "no time set"));
   return '<div class="trow' + (it.done ? " done" : "") + '" data-id="' + it.id + '">' +
     (isTask ? '<button class="tick' + (it.done?" done":"") + '" data-tick="' + it.id + '">' + icon(it.done ? "check-double" : "check") + '</button>'
             : '<span class="tick evic">' + icon("cal") + '</span>') +
@@ -1123,12 +1305,16 @@ $("eSave").addEventListener("click", function(){
   var ne = te ? (+te[0])*60 + (+te[1]) : (type === "event" && nt != null ? nt + 60 : null);
   var auto = $("eAutoSw").classList.contains("on");
   var moving = nd !== it.date;
-  if (type === "event" && nt == null){ toast("Events need a start time."); return; }
-  if (type === "event" && ne <= nt){ toast("The end time must be after the start."); return; }
+  if (type === "event" && nt == null && !it.allday){ toast("Events need a start time."); return; }
+  if (type === "event" && nt != null && ne <= nt){ toast("The end time must be after the start."); return; }
   it.title = $("eTitle").value.trim() || it.title;
   it.type = type;
-  it.end = (type === "event" && nt != null) ? ne : null;
-  it.dur = type === "event" ? ne - nt : +$("eDur").value;
+  if (type === "event" && nt == null && it.allday){
+    it.time = null; it.end = null; it.dur = 1440;
+  } else {
+    it.end = (type === "event" && nt != null) ? ne : null;
+    it.dur = type === "event" ? ne - nt : +$("eDur").value;
+  }
   if (nt != null){
     it.time = nt; it.auto = false;
   } else if (auto && type === "task"){
@@ -1178,6 +1364,7 @@ function noteEdit(id){
   var n = notes.find(function(x){ return String(x.id) === String(id); });
   $("nTitle").value = n ? n.title : "";
   $("nBody").value = n ? n.body : "";
+  nSetMode("write");
   $("notesHome").style.display = "none";
   $("notesEditor").style.display = "";
 }
@@ -1204,6 +1391,83 @@ $("noteCopy").addEventListener("click", function(){
   copyText((title ? "# " + title + "\n\n" : "") + body);
 });
 
+/* ---- notes: markdown render + formatting toolbar (Keep/Obsidian style) ---- */
+function mdToHtml(src){
+  var lines = esc(src).split(/\r?\n/), out = [], inUl = false, inOl = false;
+  function closeLists(){
+    if (inUl){ out.push("</ul>"); inUl = false; }
+    if (inOl){ out.push("</ol>"); inOl = false; }
+  }
+  function inline(s){
+    return s
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<i>$2</i>")
+      .replace(/~~([^~]+)~~/g, "<s>$1</s>")
+      .replace(/==([^=]+)==/g, "<mark>$1</mark>")
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  }
+  for (var i = 0; i < lines.length; i++){
+    var L = lines[i], m;
+    if ((m = L.match(/^(#{1,3})\s+(.*)$/))){ closeLists(); out.push("<h" + m[1].length + ">" + inline(m[2]) + "</h" + m[1].length + ">"); continue; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(L)){ closeLists(); out.push("<hr>"); continue; }
+    if ((m = L.match(/^\s*-\s+\[([ xX])\]\s*(.*)$/))){
+      if (!inUl){ closeLists(); out.push("<ul>"); inUl = true; }
+      out.push('<li><span class="cbx' + (m[1] !== " " ? " on" : "") + '"></span>' + inline(m[2]) + "</li>"); continue;
+    }
+    if ((m = L.match(/^\s*[-*]\s+(.*)$/))){
+      if (!inUl){ closeLists(); out.push("<ul>"); inUl = true; }
+      out.push("<li>" + inline(m[1]) + "</li>"); continue;
+    }
+    if ((m = L.match(/^\s*\d+[.)]\s+(.*)$/))){
+      if (!inOl){ closeLists(); out.push("<ol>"); inOl = true; }
+      out.push("<li>" + inline(m[1]) + "</li>"); continue;
+    }
+    if ((m = L.match(/^\s*&gt;\s?(.*)$/))){ closeLists(); out.push("<blockquote>" + inline(m[1]) + "</blockquote>"); continue; }
+    if (!L.trim()){ closeLists(); continue; }
+    closeLists();
+    out.push("<p>" + inline(L) + "</p>");
+  }
+  closeLists();
+  return out.join("");
+}
+function nSetMode(m){
+  var bs = document.querySelectorAll("#nMode button");
+  for (var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-m") === m);
+  var pv = m === "preview";
+  $("nBody").style.display = pv ? "none" : "";
+  $("nPreview").style.display = pv ? "" : "none";
+  if (pv) $("nPreview").innerHTML = mdToHtml($("nBody").value) || '<div class="empty">Nothing to preview yet.</div>';
+}
+$("nMode").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (b) nSetMode(b.getAttribute("data-m"));
+});
+$("nToolbar").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if (!b) return;
+  var ta = $("nBody"), s = ta.selectionStart, en = ta.selectionEnd;
+  var v = ta.value, sel = v.slice(s, en);
+  var t = b.getAttribute("data-md"), nl = (s > 0 && v[s-1] !== "\n") ? "\n" : "";
+  var map = {
+    h: function(){ return "# " + (sel || "Heading"); },
+    b: function(){ return "**" + (sel || "bold") + "**"; },
+    i: function(){ return "*" + (sel || "italic") + "*"; },
+    s: function(){ return "~~" + (sel || "strikethrough") + "~~"; },
+    code: function(){ return "`" + (sel || "code") + "`"; },
+    hl: function(){ return "==" + (sel || "highlight") + "=="; },
+    ul: function(){ return nl + "- " + (sel || "item"); },
+    num: function(){ return nl + "1. " + (sel || "item"); },
+    cb: function(){ return nl + "- [ ] " + (sel || "task"); },
+    q: function(){ return nl + "> " + (sel || "quote"); },
+    link: function(){ return "[" + (sel || "link text") + "](https://)"; },
+    hr: function(){ return nl + "---\n"; }
+  };
+  var ins = (map[t] || map.b)();
+  ta.value = v.slice(0, s) + ins + v.slice(en);
+  var caret = s + ins.length;
+  ta.focus(); ta.setSelectionRange(caret, caret);
+  if (document.querySelector("#nMode button.on") && document.querySelector("#nMode button.on").getAttribute("data-m") === "preview") nSetMode("preview");
+});
+
 /* ============ lists sheet ============ */
 var listEditId = null, listMode = "check", listItems = [];
 function listCardHTML(l){
@@ -1212,7 +1476,9 @@ function listCardHTML(l){
     return '<div class="lc-item' + (i.done ? " done" : "") + '">' + (l.mode === "check" ? '<span class="bx"></span>' : "") + esc(i.text) + '</div>';
   }).join("");
   var more = l.items.length > 3 ? '<div class="lc-item">+ ' + (l.items.length - 3) + ' more</div>' : "";
-  return '<button class="list-card" data-list="' + l.id + '"><div class="lc-head"><span class="nt">' + esc(l.title || "Untitled list") + '</span><span class="lc-count">' + (l.mode === "check" ? done + "/" + l.items.length + " done" : l.items.length + " items") + '</span></div><div class="lc-items">' + preview + more + '</div></button>';
+  var prog = (l.mode === "check" && l.items.length)
+    ? '<div class="lc-prog"><i style="width:' + Math.round(done*100/l.items.length) + '%"></i></div>' : "";
+  return '<button class="list-card" data-list="' + l.id + '"><div class="lc-head"><span class="nt">' + esc(l.title || "Untitled list") + '</span><span class="lc-count">' + (l.mode === "check" ? done + "/" + l.items.length + " done" : l.items.length + " items") + '</span></div><div class="lc-items">' + preview + more + '</div>' + prog + '</button>';
 }
 function openListsHome(){
   $("listEditor").style.display = "none";
@@ -1312,6 +1578,179 @@ $("listDel").addEventListener("click", function(){
   toast("List deleted.");
 });
 
+/* ============ voice notes ============ */
+var voice = loadArr("ADHDeerVoice");
+function saveVoice(){ localStorage.setItem("ADHDeerVoice", JSON.stringify(voice)); }
+var mediaRec = null, recChunks = [], recStart = 0, recTimer = null;
+function fmtSecs(t){ return pad(Math.floor(t/60)) + ":" + pad(Math.floor(t%60)); }
+function renderVoice(){
+  var arr = voice.slice().sort(function(a,b){ return (b.at||0) - (a.at||0); });
+  $("voiceList").innerHTML = arr.length ? arr.map(function(v){
+    var d = new Date(v.at);
+    return '<div class="vrow"><span class="vmeta">' + esc(d.toLocaleDateString()) + '<br>' + esc(d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"})) + '</span>' +
+      '<audio controls preload="none" src="' + v.data + '"></audio>' +
+      '<button class="xrow" data-vdel="' + v.id + '" aria-label="Delete voice note">' + icon("trash") + '</button></div>';
+  }).join("") : '<div class="empty">No voice notes yet &#8212; hit Record above.</div>';
+  var ds = document.querySelectorAll("[data-vdel]");
+  for (var i = 0; i < ds.length; i++){
+    (function(el){
+      el.addEventListener("click", function(){
+        voice = voice.filter(function(x){ return String(x.id) !== el.getAttribute("data-vdel"); });
+        saveVoice(); renderVoice(); toast("Voice note deleted.");
+      });
+    })(ds[i]);
+  }
+}
+async function voiceStart(){
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){
+    toast("Recording isn&#8217;t available on this device."); return;
+  }
+  var stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch(e){ toast("Microphone access was blocked &#8212; allow it for ADHDeer in system settings."); return; }
+  var mime = "";
+  try { if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime = "audio/webm;codecs=opus"; } catch(e){}
+  try { mediaRec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 24000 }) : new MediaRecorder(stream); }
+  catch(e){ mediaRec = new MediaRecorder(stream); }
+  recChunks = [];
+  mediaRec.ondataavailable = function(ev){ if (ev.data && ev.data.size) recChunks.push(ev.data); };
+  mediaRec.onstop = function(){
+    stream.getTracks().forEach(function(t){ t.stop(); });
+    clearInterval(recTimer);
+    var secs = Math.max(1, Math.round((Date.now() - recStart)/1000));
+    $("voiceRec").classList.remove("rec");
+    $("voiceRecTxt").textContent = "Record";
+    $("voiceTimer").style.display = "none";
+    var mr = mediaRec; mediaRec = null;
+    if (!recChunks.length) return;
+    var blob = new Blob(recChunks, { type: (mr && mr.mimeType) || "audio/webm" });
+    var fr = new FileReader();
+    fr.onload = function(){
+      voice.push({ id: nextId(), at: Date.now(), dur: secs, data: fr.result });
+      try { saveVoice(); renderVoice(); toast("Voice note saved."); }
+      catch(e){ voice.pop(); toast("Storage is full &#8212; delete some voice notes and try again."); renderVoice(); }
+    };
+    fr.readAsDataURL(blob);
+  };
+  mediaRec.start();
+  recStart = Date.now();
+  $("voiceRec").classList.add("rec");
+  $("voiceRecTxt").textContent = "Stop";
+  $("voiceTimer").style.display = "";
+  $("voiceTimer").textContent = "00:00";
+  recTimer = setInterval(function(){
+    var s = Math.floor((Date.now() - recStart)/1000);
+    $("voiceTimer").textContent = fmtSecs(s);
+    if (s >= 180 && mediaRec && mediaRec.state === "recording") mediaRec.stop();
+  }, 250);
+}
+$("voiceRec").addEventListener("click", function(){
+  if (mediaRec && mediaRec.state === "recording") mediaRec.stop();
+  else voiceStart();
+});
+
+/* ============ calendar file (.ics) ============ */
+function icsEsc(s){
+  return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+function icsDT(y, mo, d, h, mi){ return String(pad(y)) + pad(mo) + pad(d) + "T" + pad(h) + pad(mi) + "00"; }
+function buildIcs(){
+  var now = new Date();
+  var stamp = icsDT(now.getFullYear(), now.getMonth()+1, now.getDate(), now.getHours(), now.getMinutes());
+  var out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//ADHDeer//EN", "CALSCALE:GREGORIAN"];
+  items.slice().sort(function(a,b){ return a.date < b.date ? -1 : 1; }).forEach(function(it){
+    var d = parseKey(it.date), y = d.getFullYear(), mo = d.getMonth()+1, dd = d.getDate();
+    if (it.type === "event"){
+      var st = it.time != null ? it.time : 540;
+      var en = it.time != null ? (endOf(it) != null ? endOf(it) : st + 60) : 1080;
+      out.push("BEGIN:VEVENT", "UID:" + it.id + "@adhdeer", "DTSTAMP:" + stamp,
+        "DTSTART:" + icsDT(y, mo, dd, Math.floor(st/60), st%60),
+        "DTEND:" + icsDT(y, mo, dd, Math.floor(en/60), en%60),
+        "SUMMARY:" + icsEsc(it.title));
+    } else {
+      out.push("BEGIN:VTODO", "UID:" + it.id + "@adhdeer", "DTSTAMP:" + stamp,
+        "STATUS:" + (it.done ? "COMPLETED" : "NEEDS-ACTION"));
+      if (it.time != null) out.push("DUE:" + icsDT(y, mo, dd, Math.floor(it.time/60), it.time%60));
+      out.push("SUMMARY:" + icsEsc(it.title));
+    }
+    out.push("END:" + (it.type === "event" ? "VEVENT" : "VTODO"));
+  });
+  out.push("END:VCALENDAR");
+  return out.join("\r\n") + "\r\n";
+}
+function downloadIcs(){
+  var text = buildIcs();
+  try {
+    var blob = new Blob([text], { type: "text/calendar" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = "adhdeer.ics";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 500);
+    toast("Export started &#8212; if nothing downloaded, use Copy as text.");
+  } catch(e){ toast("Export failed &#8212; use Copy as text instead."); }
+}
+function parseIcsDate(v){
+  v = String(v || "").trim();
+  var m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z?))?$/);
+  if (!m) return null;
+  return { y:+m[1], mo:+m[2], d:+m[3], h: m[4] != null ? +m[4] : null, mi: m[5] != null ? +m[5] : null, utc: !!m[7] };
+}
+function icsLocal(p){
+  if (p.utc){
+    var u = new Date(Date.UTC(p.y, p.mo-1, p.d, p.h || 0, p.mi || 0));
+    return { y:u.getFullYear(), mo:u.getMonth()+1, d:u.getDate(), h:u.getHours(), mi:u.getMinutes() };
+  }
+  return p;
+}
+function importIcsText(text, name){
+  text = String(text).replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "");
+  var blocks = text.match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g) || [];
+  var added = 0, repeats = 0;
+  blocks.forEach(function(b){
+    function prop(nm){
+      var m = b.match(new RegExp("^" + nm + "[^:\\r\\n]*:(.*)$", "mi"));
+      return m ? m[1].trim() : null;
+    }
+    if (prop("RRULE")) repeats++;
+    var sum = prop("SUMMARY"), ds = prop("DTSTART"), de = prop("DTEND");
+    if (!sum || !ds) return;
+    var s = icsLocal(parseIcsDate(ds));
+    if (!s) return;
+    var key = s.y + "-" + pad(s.mo) + "-" + pad(s.d);
+    var time = s.h != null ? s.h*60 + s.mi : null;
+    var end = null;
+    var e = de ? icsLocal(parseIcsDate(de)) : null;
+    if (e && e.h != null && time != null){
+      var ek = e.y + "-" + pad(e.mo) + "-" + pad(e.d);
+      end = (ek === key ? 0 : 1440) + e.h*60 + e.mi;
+      if (end <= time) end = time + 60;
+    }
+    items.push({ id: nextId(), type: "event", title: sum, date: key, time: time, end: end,
+      dur: (time != null && end != null) ? end - time : 60,
+      done: false, created: Date.now(), auto: false, allday: time == null });
+    added++;
+  });
+  if (added){ save(); render(); }
+  var msg = "Imported " + added + " event" + (added !== 1 ? "s" : "") + ".";
+  if (repeats) msg += " Repeating events were added once, at their first date.";
+  toast(msg);
+}
+$("icsImport").addEventListener("click", function(){ $("icsFile").click(); });
+$("icsFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if (!f) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try { importIcsText(String(fr.result), f.name); }
+    catch(e){ toast("Couldn&#8217;t read that .ics file."); }
+  };
+  fr.readAsText(f);
+});
+$("icsExport").addEventListener("click", downloadIcs);
+$("icsCopy").addEventListener("click", function(){ copyText(buildIcs()); });
+
 /* ============ sheets ============ */
 function closeSheet(id){ $(id).classList.remove("open"); }
 document.addEventListener("click", function(e){
@@ -1319,10 +1758,26 @@ document.addEventListener("click", function(e){
   if (c) closeSheet(c.getAttribute("data-close"));
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "Escape"){ ["editWrap","setWrap","helpWrap","notesWrap","listsWrap"].forEach(closeSheet); }
+  if (e.key === "Escape"){ ["editWrap","setWrap","helpWrap","notesWrap","listsWrap","voiceWrap","icsWrap","drawerWrap"].forEach(closeSheet); }
 });
-$("setBtn").addEventListener("click", function(){ openSettings(); $("setWrap").classList.add("open"); });
-$("helpBtn").addEventListener("click", function(){ $("helpWrap").classList.add("open"); });
+
+/* ============ drawer ============ */
+function paintDrawer(){
+  $("dToday").classList.toggle("on", view === "day" && selDay === todayKey());
+  $("dAgenda").classList.toggle("on", view === "agenda");
+}
+$("menuBtn").addEventListener("click", function(){ paintDrawer(); $("drawerWrap").classList.add("open"); });
+$("dToday").addEventListener("click", function(){
+  view = "day"; selDay = todayKey(); anchor = parseKey(selDay);
+  closeSheet("drawerWrap"); render();
+});
+$("dAgenda").addEventListener("click", function(){ view = "agenda"; anchor = new Date(); closeSheet("drawerWrap"); render(); });
+$("dNotes").addEventListener("click", function(){ closeSheet("drawerWrap"); openNotesHome(); });
+$("dLists").addEventListener("click", function(){ closeSheet("drawerWrap"); openListsHome(); });
+$("dVoice").addEventListener("click", function(){ closeSheet("drawerWrap"); renderVoice(); $("voiceWrap").classList.add("open"); });
+$("dIcs").addEventListener("click", function(){ closeSheet("drawerWrap"); $("icsWrap").classList.add("open"); });
+$("dSet").addEventListener("click", function(){ closeSheet("drawerWrap"); openSettings(); $("setWrap").classList.add("open"); });
+$("dHelp").addEventListener("click", function(){ closeSheet("drawerWrap"); $("helpWrap").classList.add("open"); });
 
 /* ============ settings wiring ============ */
 function swatchHTML(sel){
@@ -1339,6 +1794,7 @@ function openSettings(){
   $("vSw").classList.toggle("on", settings.evening);
   $("oSw").classList.toggle("on", settings.organise);
   $("nudgeSel").value = settings.nudges;
+  paintNotifStat();
   refreshOrganiseHint();
 }
 $("themeSeg").addEventListener("click", function(e){
@@ -1482,22 +1938,46 @@ async function ensureNotifPermission(){
     return (st && st.display === "granted") ? P : null;
   } catch(e){ return null; }
 }
+/* visible state for the Settings status line, so failures are never silent */
+var notifState = { count: 0, err: null, exactPerm: null };
+function paintNotifStat(){
+  var el = $("notifStat");
+  if (!el) return;
+  if (!capNotif()){ el.innerHTML = "Notifications only work in the installed app."; return; }
+  var s = "";
+  if (notifState.err) s += '<span class="warn">Reminders failed to schedule: ' + esc(notifState.err) + ".</span>";
+  else if (!notifState.count) s += "No reminders scheduled right now &#8212; turn the alerts on above.";
+  else s += '<span class="ok">' + notifState.count + " reminder" + (notifState.count !== 1 ? "s" : "") + " scheduled \u2713</span>";
+  if (notifState.exactPerm && notifState.exactPerm !== "granted"){
+    s += '<br><span class="warn">For exact times, allow &#8220;Alarms &amp; reminders&#8221; for ADHDeer: Android Settings \u2192 Apps \u2192 ADHDeer \u2192 Alarms &amp; reminders.</span>';
+  }
+  el.innerHTML = s;
+}
 async function scheduleNotifications(){
   var P = await ensureNotifPermission();
-  if (!P) return;
+  if (!P){ notifState = { count: 0, err: null, exactPerm: notifState.exactPerm }; paintNotifStat(); return; }
   try {
+    try {
+      var st = await P.checkPermissions();
+      notifState.exactPerm = st && st.exactAlarm ? st.exactAlarm : "granted";
+    } catch(e){ notifState.exactPerm = "granted"; }
     var old = JSON.parse(localStorage.getItem("ADHDeerSchedIds") || "[]");
     if (old.length) await P.cancel({ notifications: old.map(function(id){ return { id: id }; }) });
+    /* each entry: { n: notification, at: Date } so we can retry with an exact timestamp if calendar scheduling fails */
     var list = [], now = new Date();
     for (var off = 0; off < 7; off++){
       var d = addDays(now, off), k = dateKey(d);
       var mk = function(hour, minute, morning){
         if (off === 0 && now.getHours()*60 + now.getMinutes() >= hour*60 + minute) return;
+        var at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hour, minute, 0, 0);
         list.push({
-          id: notifId(d, morning),
-          title: morning ? "ADHDeer \u00b7 Morning kick-off" : "ADHDeer \u00b7 Evening check-in",
-          body: morning ? morningText(k) : eveningText(k),
-          schedule: { on: { year: d.getFullYear(), month: d.getMonth()+1, day: d.getDate(), hour: hour, minute: minute } }
+          at: at,
+          n: {
+            id: notifId(d, morning),
+            title: morning ? "ADHDeer \u00b7 Morning kick-off" : "ADHDeer \u00b7 Evening check-in",
+            body: morning ? morningText(k) : eveningText(k),
+            schedule: { on: { year: d.getFullYear(), month: d.getMonth()+1, day: d.getDate(), hour: hour, minute: minute }, allowWhileIdle: true }
+          }
         });
       };
 
@@ -1519,20 +1999,44 @@ async function scheduleNotifications(){
         var j = 0;
         for (var t2 = start; t2 <= v0 - 60 && j < 10; t2 += nstep, j++){
           if (Math.abs(t2 - m0) < 30 || Math.abs(t2 - v0) < 30) continue;
+          /* ids stay small and collision-free: dateKey*100 + slot — the *10 family
+             holds morning(1)/evening(2), and slots must not reach the next day's ids */
+          var nudgeId = Number(k2.replace(/-/g, "")) * 100 + 3 + j;
           list.push({
-            id: notifId(d2, false) * 100 + 3 + j,
-            title: "ADHDeer \u00b7 Nudge",
-            body: body2,
-            schedule: { on: { year: d2.getFullYear(), month: d2.getMonth()+1, day: d2.getDate(), hour: Math.floor(t2/60), minute: t2%60 } }
+            at: new Date(d2.getFullYear(), d2.getMonth(), d2.getDate(), Math.floor(t2/60), t2%60, 0, 0),
+            n: {
+              id: nudgeId,
+              title: "ADHDeer \u00b7 Nudge",
+              body: body2,
+              schedule: { on: { year: d2.getFullYear(), month: d2.getMonth()+1, day: d2.getDate(), hour: Math.floor(t2/60), minute: t2%60 }, allowWhileIdle: true }
+            }
           });
         }
       }
     }
     if (list.length){
-      await P.schedule({ notifications: list });
-      localStorage.setItem("ADHDeerSchedIds", JSON.stringify(list.map(function(n){ return n.id; })));
+      try {
+        await P.schedule({ notifications: list.map(function(x){ return x.n; }) });
+        notifState.count = list.length; notifState.err = null;
+      } catch(e1){
+        /* fallback: same reminders via exact timestamps, in case calendar-matching alarms are refused */
+        var fb = list.map(function(x){
+          var c = Object.assign({}, x.n);
+          c.schedule = { at: x.at, allowWhileIdle: true };
+          return c;
+        });
+        await P.schedule({ notifications: fb });
+        notifState.count = fb.length; notifState.err = null;
+      }
+      localStorage.setItem("ADHDeerSchedIds", JSON.stringify(list.map(function(x){ return x.n.id; })));
+    } else {
+      notifState.count = 0; notifState.err = null;
     }
-  } catch(e) { /* notifications are best-effort */ }
+  } catch(e) {
+    notifState.count = 0;
+    notifState.err = (e && e.message) ? e.message : "unknown error";
+  }
+  paintNotifStat();
 }
 async function firstRunPermission(){
   /* scheduleNotifications now handles checking and requesting permission itself */
