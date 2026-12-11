@@ -35,4 +35,14 @@
     <!-- microphone: lets the WebView forward getUserMedia to the native Android permission dialog -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- reminders: POST_NOTIFICATIONS is the Android 13+ runtime permission the plugin asks for,
+         it must be declared here or the request silently fails. SCHEDULE_EXACT_ALARM covers
+         Android 12 (granted by default), USE_EXACT_ALARM covers Android 13+ so reminders fire
+         at the exact minute without the user hunting for the "Alarms & reminders" switch.
+         RECEIVE_BOOT_COMPLETED lets the plugin re-schedule everything after a reboot. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>
