@@ -1,7 +1,7 @@
 /* ADHDeer service worker: offline-first for the hosted web app.
    The whole app is one HTML file plus icons, so a tiny cache is enough.
    Bump CACHE when index.html changes so installed clients pick up the new build. */
-var CACHE = "adhdeer-v1.7.0";
+var CACHE = "adhdeer-v1.7.1";
 var ASSETS = [
   "./",
   "index.html",
