@@ -21,7 +21,9 @@
     --accent:#2f6b41; --accent-bg:#e7efe9; --accent-ink:#ffffff;
     --ok:#2f6b41; --evt:#235d7d;
     --rad:4px; --rad-lg:6px; --bw:1.5px;
-    --pix:"Pixelify Sans","Courier New",monospace;
+    --font-head:"Pixelify Sans","Courier New",monospace;
+  --font-body:Consolas,"Courier New",monospace;
+  --pix:var(--font-head);
   }
   body.dark{
     --paper:#0e1013; --card:#191d23; --ink:#f7f4ee; --mut:#c3c9d3;
@@ -36,7 +38,7 @@
   html,body{margin:0; padding:0;}
   body{
     background:var(--paper); color:var(--ink);
-    font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    font-family:var(--font-body); font-size:16px; line-height:1.55;
     padding:0 18px calc(18px + env(safe-area-inset-bottom));
     overflow-x:hidden; max-width:720px; margin:0 auto;
   }
@@ -51,6 +53,23 @@
     font-family:var(--pix); font-size:17px; line-height:44px; margin:0;
     font-weight:700; letter-spacing:1px; flex:1; text-transform:uppercase;
   }
+  /* brand row: pixel deer + pixel ADHDEER wordmark */
+  .brand{display:flex; align-items:center; gap:9px; flex:1; min-width:0;}
+  .brand-deer{
+    width:30px; height:30px; flex:0 0 auto; color:var(--accent);
+    -webkit-mask:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEABUAUACBp0A+iwAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAAd0SU1FB+oMCxYPDYh4R/QAAAFhSURBVHja7d3BjcIwEEDRgKiB6qiAgqiA6mgC7lYO1mA7Hue942rZA1+OJ3Gk3TYAAAAgjYuvoM798fqWP/u8n4d/f1dpchNQQAQk7LbSYFE7VEQ/ZwUiIAIKyDxSP4nZezpSo2ZomfXJixXoEoqACEiyISY6sERleTpjBbqEIiBr7YG1+13mUwQrEAEFZK09cPS9mj3RChQQARFQQEyhfSdTT12sQAERkGx7YKs90R5oBQqIgAiIgAIiIAIioIAIiIACklSa04gsRp+aWIEuoQiIgIYYQ0zKocYKdAlFQAQUEAEREAEFREAEREABERABEVBAJjXtP4AsT7JrTvKjp98t3xLwWiECCoiAnHyIOXJgaj3YWIEIKCD2wFlufns9SNj7Pa/WI6CACMjJb+RH32xHTz/Kz+39nZaDjRXoEoqArL8H9hTdS2d44C3gH4NUz9c8XELtgQiIgAAAAADL+AG0uGDCdF44nAAAAABJRU5ErkJggg==") center/contain no-repeat;
+    mask:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEABUAUACBp0A+iwAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAAd0SU1FB+oMCxYPDYh4R/QAAAFhSURBVHja7d3BjcIwEEDRgKiB6qiAgqiA6mgC7lYO1mA7Hue942rZA1+OJ3Gk3TYAAAAgjYuvoM798fqWP/u8n4d/f1dpchNQQAQk7LbSYFE7VEQ/ZwUiIAIKyDxSP4nZezpSo2ZomfXJixXoEoqACEiyISY6sERleTpjBbqEIiBr7YG1+13mUwQrEAEFZK09cPS9mj3RChQQARFQQEyhfSdTT12sQAERkGx7YKs90R5oBQqIgAiIgAIiIAIioIAIiIACklSa04gsRp+aWIEuoQiIgIYYQ0zKocYKdAlFQAQUEAEREAEFREAEREABERABEVBAJjXtP4AsT7JrTvKjp98t3xLwWiECCoiAnHyIOXJgaj3YWIEIKCD2wFlufns9SNj7Pa/WI6CACMjJb+RH32xHTz/Kz+39nZaDjRXoEoqArL8H9hTdS2d44C3gH4NUz9c8XELtgQiIgAAAAADL+AG0uGDCdF44nAAAAABJRU5ErkJggg==") center/contain no-repeat;
+    background-color:currentColor;
+  }
+  .brand-word{
+    height:17px; flex:0 1 auto; aspect-ratio:647/112; max-width:62%;
+    -webkit-mask:url("data:image/png;base64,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") left center/contain no-repeat;
+    mask:url("data:image/png;base64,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") left center/contain no-repeat;
+    background-color:var(--logo-ink);
+  }
+  /* the wordmark is plain black in the light theme, plain white in the dark one */
+  :root{--logo-ink:#0d0c0a;}
+  body.dark{--logo-ink:#f7f4ee;}
   .hbtn{
     width:44px; height:44px; border-radius:4px; display:flex;
     align-items:center; justify-content:center; color:var(--mut); background:var(--card);
@@ -202,12 +221,8 @@
   .itemrow .tickmini .ic{width:13px; height:13px;}
   .itemrow .xrow{width:30px; height:30px; border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--mut); flex:0 0 auto;}
   .itemrow .xrow .ic{width:14px; height:14px;}
-  .ag-day{
-    display:flex; align-items:baseline; gap:8px; margin:16px 2px 6px;
-    font-size:12px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; color:var(--mut);
-  }
-  .ag-day.today{color:var(--accent);}
-  .ag-day .ag-sub{font-weight:400; letter-spacing:0; text-transform:none; font-size:11.5px; opacity:.8;}
+  /* ticked-off list items: crossed out and sunk to the bottom */
+  .itemrow .fin.done{text-decoration:line-through; color:var(--mut);}
   .wrap{position:fixed; inset:0; z-index:40; display:none;}
   .wrap.open{display:block;}
   .wrap .bg{position:absolute; inset:0; background:rgba(20,18,12,.45);}
@@ -460,15 +475,20 @@
   .cdd-opt .dot{width:16px; height:16px; border:2px solid rgba(0,0,0,.18); flex:0 0 auto; background:var(--grid);}
   .cdd-opt .dot.none{background:var(--paper); border-color:var(--line);}
   .cdd-opt.on{background:var(--accent-bg); color:var(--accent);}
-  /* deer logo, tinted with the theme accent */
-  /* the deer is 17x21: keep its true aspect so it never squashes */
-  .deer-h{width:24px; height:30px; color:var(--accent); margin-right:-2px;}
-  .d-deer{width:28px; height:35px; color:var(--accent); flex:0 0 auto;}
-  .d-foot-deer{width:13px; height:16px; color:var(--accent); vertical-align:-3px; display:inline-block;}
+  /* deer logo, tinted with whatever colour the slot already had (accent etc.) */
+  .deerimg{
+    display:inline-block; flex:0 0 auto;
+    -webkit-mask:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEABUAUACBp0A+iwAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAAd0SU1FB+oMCxYPDYh4R/QAAAFhSURBVHja7d3BjcIwEEDRgKiB6qiAgqiA6mgC7lYO1mA7Hue942rZA1+OJ3Gk3TYAAAAgjYuvoM798fqWP/u8n4d/f1dpchNQQAQk7LbSYFE7VEQ/ZwUiIAIKyDxSP4nZezpSo2ZomfXJixXoEoqACEiyISY6sERleTpjBbqEIiBr7YG1+13mUwQrEAEFZK09cPS9mj3RChQQARFQQEyhfSdTT12sQAERkGx7YKs90R5oBQqIgAiIgAIiIAIioIAIiIACklSa04gsRp+aWIEuoQiIgIYYQ0zKocYKdAlFQAQUEAEREAEFREAEREABERABEVBAJjXtP4AsT7JrTvKjp98t3xLwWiECCoiAnHyIOXJgaj3YWIEIKCD2wFlufns9SNj7Pa/WI6CACMjJb+RH32xHTz/Kz+39nZaDjRXoEoqArL8H9hTdS2d44C3gH4NUz9c8XELtgQiIgAAAAADL+AG0uGDCdF44nAAAAABJRU5ErkJggg==") center/contain no-repeat;
+    mask:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYAAICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEABUAUACBp0A+iwAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAAd0SU1FB+oMCxYPDYh4R/QAAAFhSURBVHja7d3BjcIwEEDRgKiB6qiAgqiA6mgC7lYO1mA7Hue942rZA1+OJ3Gk3TYAAAAgjYuvoM798fqWP/u8n4d/f1dpchNQQAQk7LbSYFE7VEQ/ZwUiIAIKyDxSP4nZezpSo2ZomfXJixXoEoqACEiyISY6sERleTpjBbqEIiBr7YG1+13mUwQrEAEFZK09cPS9mj3RChQQARFQQEyhfSdTT12sQAERkGx7YKs90R5oBQqIgAiIgAIiIAIioIAIiIACklSa04gsRp+aWIEuoQiIgIYYQ0zKocYKdAlFQAQUEAEREAEFREAEREABERABEVBAJjXtP4AsT7JrTvKjp98t3xLwWiECCoiAnHyIOXJgaj3YWIEIKCD2wFlufns9SNj7Pa/WI6CACMjJb+RH32xHTz/Kz+39nZaDjRXoEoqArL8H9hTdS2d44C3gH4NUz9c8XELtgQiIgAAAAADL+AG0uGDCdF44nAAAAABJRU5ErkJggg==") center/contain no-repeat;
+    background-color:currentColor;
+  }
+  .deer-h{width:24px; height:24px; color:var(--accent); margin-right:-2px;}
+  .d-deer{width:28px; height:28px; color:var(--accent); flex:0 0 auto;}
+  .d-foot-deer{width:13px; height:13px; color:var(--accent); vertical-align:-2px;}
   .d-foot{display:flex; align-items:center; gap:6px;}
-  .logo-big.deer{height:96px; width:78px; color:var(--accent); display:block; margin:0 auto 14px;}
+  .logo-big.deer{height:78px; width:78px; color:var(--accent); display:block; margin:0 auto 14px;}
   .deer-empty{text-align:center; padding:16px 8px 10px; color:var(--mut);}
-  .deer-empty .ic{display:block; width:32px; height:40px; margin:0 auto 8px; color:var(--accent);}
+  .deer-empty .ic{display:block; width:34px; height:34px; margin:0 auto 8px; color:var(--accent);}
   /* ==== pixel skin: square corners, hard shadows, pixel type on controls ==== */
   .btn,.chip,.dtile,.hbtn,.nbtn,.seg,.wk-row button,.pg-save,.stime,.fin,
   .note-card,.list-card,.srow,.os,.vrow,#coach,#toast,.reorg,.blk,.tg-head .hc .dn2,.cdd-btn,.cdd-panel,
@@ -533,7 +553,6 @@
 <!-- pixelarticons v2.4.2 - MIT licence (c) Gerrit Halfmann, pixelarticons.com -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M13 11h7v2h-7v7h-2v-7H4v-2h7V4h2v7Z"/></symbol>
-  <symbol id="i-deer" viewBox="0 0 17 21"><path d="M12 0h1v1h-1zM6 1h1v1h-1zM9 1h1v1h-1zM12 1h1v1h-1zM6 2h3v1h-3zM11 2h1v1h-1zM5 3h6v1h-6zM4 4h2v1h-2zM0 5h7v1h-7zM1 6h4v1h-4zM2 7h3v1h-3zM2 8h3v1h-3zM2 9h3v1h-3zM2 10h12v1h-12zM2 11h13v1h-13zM2 12h13v1h-13zM2 13h13v1h-13zM2 14h13v1h-13zM2 15h2v1h-2zM5 15h2v1h-2zM10 15h5v1h-5zM2 16h2v1h-2zM5 16h2v1h-2zM11 16h3v1h-3zM2 17h1v1h-1zM5 17h2v1h-2zM12 17h3v1h-3zM2 18h1v1h-1zM6 18h1v1h-1zM12 18h4v1h-4zM2 19h1v1h-1zM6 19h1v1h-1zM10 19h6v1h-6zM6 20h1v1h-1zM11 20h1v1h-1zM14 20h1v1h-1z"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7z"/></symbol>
   <symbol id="i-calwk" viewBox="0 0 24 24"><path d="M5 4h14v2H5zm0 16h14v2H5zM3 10h2v10H3zm0-4h2v2H3zm16 0h2v2h-2zm0 4h2v10h-2zM3 8h18v2H3zm12-6h2v2h-2zM7 2h2v2H7zm0 10h10v2H7zm0 4h10v2H7z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M10 18H8v-2h2v2Zm-2-2H6v-2h2v2Zm4-2v2h-2v-2h2Zm-6 0H4v-2h2v2Zm8 0h-2v-2h2v2Zm2-2h-2v-2h2v2Zm2-2h-2V8h2v2Zm2-2h-2V6h2v2Z"/></symbol>
@@ -570,17 +589,19 @@
 
 <header>
   <button class="hbtn" id="menuBtn" aria-label="Menu"><svg class="ic"><use href="#i-menu"/></svg></button>
-  <svg class="ic deer-h" aria-hidden="true"><use href="#i-deer"/></svg>
-  <h1>ADHDeer</h1>
+  <span class="brand">
+    <span class="brand-deer" aria-hidden="true"></span>
+    <span class="brand-word" role="img" aria-label="ADHDeer"></span>
+  </span>
 </header>
 
-<div id="coach"><svg class="ic" aria-hidden="true"><use href="#i-deer"/></svg><div id="coachTxt"></div></div>
+<div id="coach"><span class="ic deerimg" aria-hidden="true"></span><div id="coachTxt"></div></div>
 
 <div id="drawerWrap">
   <div class="bg" data-close="drawerWrap"></div>
   <nav id="drawer" aria-label="Main menu">
     <div class="d-head">
-      <svg class="ic d-deer" aria-hidden="true"><use href="#i-deer"/></svg>
+      <span class="ic deerimg d-deer" aria-hidden="true"></span>
       <div>
         <span class="d-kicker">ADHDeer</span>
         <span class="d-title">Menu</span>
@@ -608,8 +629,8 @@
       <button class="dtile" id="dSet"><svg class="ic"><use href="#i-sliders"/></svg><span>Settings</span></button>
       <button class="dtile" id="dHelp"><svg class="ic"><use href="#i-help"/></svg><span>Help</span></button>
     </div>
-    <div class="d-foot"><svg class="ic d-foot-deer" aria-hidden="true"><use href="#i-deer"/></svg> make tasks highly doe-able.</div>
-    <div class="d-foot d-ver">ADHDeer v1.8.0</div>
+    <div class="d-foot"><span class="deerimg d-foot-deer" aria-hidden="true"></span> make tasks highly doe-able.</div>
+    <div class="d-foot d-ver">ADHDeer v1.9.0</div>
   </nav>
 </div>
 
@@ -633,7 +654,6 @@
       <button data-v="3">3 Days</button>
       <button data-v="week">Week</button>
       <button data-v="month">Month</button>
-      <button data-v="agenda">Agenda</button>
     </div>
     <main id="view"></main>
   </div>
@@ -811,6 +831,32 @@
     </div>
 
     <div class="frow">
+      <label>Header &amp; buttons font</label>
+      <select class="stime" id="fontHeadSel" aria-label="Header and buttons font">
+        <option value="pixel">Pixelated (ADHDeer)</option>
+        <option value="mono">Monospace / Consolas</option>
+        <option value="sans">Default sans serif</option>
+        <option value="comic">Comic Sans</option>
+        <option value="inter">Inter</option>
+        <option value="georgia">Georgia</option>
+        <option value="arial">Arial</option>
+      </select>
+    </div>
+
+    <div class="frow">
+      <label>Body font</label>
+      <select class="stime" id="fontBodySel" aria-label="Body font">
+        <option value="pixel">Pixelated (ADHDeer)</option>
+        <option value="mono">Monospace / Consolas</option>
+        <option value="sans">Default sans serif</option>
+        <option value="comic">Comic Sans</option>
+        <option value="inter">Inter</option>
+        <option value="georgia">Georgia</option>
+        <option value="arial">Arial</option>
+      </select>
+    </div>
+
+    <div class="frow">
       <label>Morning alert</label>
       <div class="srow">
         <svg class="ic"><use href="#i-sun"/></svg>
@@ -892,8 +938,8 @@
     <div class="help-sec">
       <h3><svg class="ic"><use href="#i-cal"/></svg>Calendar</h3>
       <ul>
-        <li><b>Today's agenda</b> is the home screen: everything for today, what's coming up, and previews of your notes and lists.</li>
-        <li><b>Switch views</b> between day, 3-day, week, month and agenda in the Calendar section of the menu &#8212; or tap the agenda button at the top of the menu.</li>
+        <li><b>Today's agenda</b> is the home screen: everything for today, what's coming up, and previews of your notes and lists. The <b>Agenda</b> button at the top of the menu brings you straight back here.</li>
+        <li><b>Switch views</b> between day, 3-day, week and month in the Calendar section of the menu.</li>
         <li>Every item can have a colour from the <b>Colour</b> dropdown in the editor, so you can spot things at a glance.</li>
       </ul>
     </div>
@@ -927,6 +973,7 @@
       <h3><svg class="ic"><use href="#i-sun"/></svg>The look</h3>
       <ul>
         <li>Pick <b>Light, Dark or Follow my phone</b> and an accent colour in Settings &#8212; the whole app, deer included, follows along.</li>
+        <li>Pick your <b>Header &amp; buttons font</b> and <b>Body font</b> from the two dropdowns in Settings (or in the welcome wizard) &#8212; the ADHDeer set is pixelated headers with a monospace body.</li>
       </ul>
     </div>
 
@@ -937,7 +984,7 @@
 
 <div id="setupWrap">
   <div id="setupCard">
-    <svg class="logo-big deer" aria-hidden="true"><use href="#i-deer"/></svg>
+    <span class="deerimg logo-big deer" aria-hidden="true"></span>
     <h2 id="suTitle">Welcome to ADHDeer</h2>
     <div class="sub" id="suSub">Your daily accountability buddy. Three quick questions to get started.</div>
 
@@ -948,6 +995,30 @@
       <div class="frow" style="margin-top:16px;">
         <label>Pick an accent colour</label>
         <div id="suSwatches"></div>
+      </div>
+      <div class="frow">
+        <label>Header &amp; buttons font</label>
+        <select class="stime" id="suFontHead" aria-label="Header and buttons font">
+          <option value="pixel">Pixelated (ADHDeer)</option>
+          <option value="mono">Monospace / Consolas</option>
+          <option value="sans">Default sans serif</option>
+          <option value="comic">Comic Sans</option>
+          <option value="inter">Inter</option>
+          <option value="georgia">Georgia</option>
+          <option value="arial">Arial</option>
+        </select>
+      </div>
+      <div class="frow">
+        <label>Body font</label>
+        <select class="stime" id="suFontBody" aria-label="Body font">
+          <option value="pixel">Pixelated (ADHDeer)</option>
+          <option value="mono">Monospace / Consolas</option>
+          <option value="sans">Default sans serif</option>
+          <option value="comic">Comic Sans</option>
+          <option value="inter">Inter</option>
+          <option value="georgia">Georgia</option>
+          <option value="arial">Arial</option>
+        </select>
       </div>
     </div>
 
@@ -1124,19 +1195,35 @@ function hexMix(a, b, t){
 }
 
 /* ============ settings ============ */
-var DEF_SETTINGS = { theme:"light", accent:"#3d7a4f", morning:true, morningTime:"08:00", evening:true, eveningTime:"20:00", organise:true, nudges:"off", calView:"agenda", calViewMigrated:false, setupDone:false };
+var DEF_SETTINGS = { theme:"light", accent:"#3d7a4f", morning:true, morningTime:"08:00", evening:true, eveningTime:"20:00", organise:true, nudges:"off", calView:"day", calViewMigrated:false, fontHead:"pixel", fontBody:"mono", setupDone:false };
 var ACCENTS = ["#3d7a4f","#3a6ea5","#7d5ba6","#c0653b","#2e8b8b","#b04a6e","#5a6b7a","#b98a2f"];
 var settings;
 try { settings = JSON.parse(localStorage.getItem("ADHDeerSettings") || "null") || {}; } catch(e){ settings = {}; }
 for (var sk in DEF_SETTINGS) { if (!(sk in settings)) settings[sk] = DEF_SETTINGS[sk]; }
 function saveSettings(){ localStorage.setItem("ADHDeerSettings", JSON.stringify(settings)); }
 /* one-time: make Today's agenda the default home screen for existing installs too */
-if (!settings.calViewMigrated){ settings.calView = "agenda"; settings.calViewMigrated = true; saveSettings(); }
+if (!settings.calViewMigrated){ settings.calView = "day"; settings.calViewMigrated = true; saveSettings(); }
 
 function applyTheme(){
   var dark = settings.theme === "dark" || (settings.theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.body.classList.toggle("dark", dark);
   applyAccent();
+  applyFonts();
+}
+/* font pickers: same seven stacks for the header/buttons face and the body face */
+var FONT_STACKS = {
+  pixel: '"Pixelify Sans","Courier New",monospace',
+  mono: 'Consolas,"Courier New",monospace',
+  sans: '-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
+  comic: '"Comic Sans MS","Comic Sans",cursive',
+  inter: 'Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
+  georgia: 'Georgia,"Times New Roman",serif',
+  arial: 'Arial,Helvetica,sans-serif'
+};
+function applyFonts(){
+  var rs = document.documentElement.style;
+  rs.setProperty("--font-head", FONT_STACKS[settings.fontHead] || FONT_STACKS.pixel);
+  rs.setProperty("--font-body", FONT_STACKS[settings.fontBody] || FONT_STACKS.mono);
 }
 function applyAccent(){
   var dark = document.body.classList.contains("dark");
@@ -1299,7 +1386,7 @@ function coachText(){
 }
 
 /* ============ view state ============ */
-var view = ["day","3","week","month","agenda"].indexOf(settings.calView) >= 0 ? settings.calView : "agenda",
+var view = ["day","3","week","month"].indexOf(settings.calView) >= 0 ? settings.calView : "day",
     anchor = new Date(), selDay = todayKey();
 function daysShown(){
   if (view === "day") return [parseKey(selDay)];
@@ -1310,7 +1397,6 @@ function daysShown(){
 }
 function stepView(dir){
   if (view === "month"){ anchor = addMonths(anchor, dir); }
-  else if (view === "agenda"){ anchor = addDays(anchor, 7*dir); }
   else {
     var n = view === "day" ? 1 : (view === "3" ? 3 : 7);
     anchor = addDays(anchor, n*dir);
@@ -1320,10 +1406,6 @@ function stepView(dir){
 }
 function viewTitle(){
   var a = parseKey(dateKey(anchor));
-  if (view === "agenda"){
-    var b = addDays(a, 13);
-    return a.getDate() + " " + monName(a).slice(0,3) + " &#8211; " + b.getDate() + " " + monName(b).slice(0,3);
-  }
   if (view === "day"){ var d = parseKey(selDay); return daysName(d) + " " + d.getDate() + " " + monName(d).slice(0,3); }
   if (view === "3"){ var b3 = addDays(a,2); return a.getDate() + " " + monName(a).slice(0,3) + " &#8211; " + b3.getDate() + " " + monName(b3).slice(0,3); }
   if (view === "week"){ var s = addDays(a, -((a.getDay()+6)%7)), e = addDays(s,6); return s.getDate() + " " + monName(s).slice(0,3) + " &#8211; " + e.getDate() + " " + monName(e).slice(0,3); }
@@ -1331,7 +1413,10 @@ function viewTitle(){
 }
 
 /* ============ rendering ============ */
-function icon(name){ return '<svg class="ic"><use href="#i-' + name + '"/></svg>'; }
+function icon(name){
+  if (name === "deer") return '<span class="ic deerimg" aria-hidden="true"></span>';
+  return '<svg class="ic"><use href="#i-' + name + '"/></svg>';
+}
 function deerEmpty(msg){ return '<div class="deer-empty">' + icon("deer") + '<span>' + msg + '</span></div>'; }
 /* Proton-style named event palette: [key, hex, label] */
 var EVT_COLORS = [
@@ -1352,7 +1437,7 @@ function render(){
   $("viewTitle").innerHTML = viewTitle();
   var seg = document.querySelectorAll("#viewSeg button");
   for (var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i].getAttribute("data-v") === view);
-  if (view === "month") renderMonth(); else if (view === "agenda") renderAgenda(); else renderTimeGrid();
+  if (view === "month") renderMonth(); else renderTimeGrid();
   renderLists();
 }
 
@@ -1431,26 +1516,6 @@ function renderMonth(){
   }
 }
 
-function renderAgenda(){
-  var start = parseKey(dateKey(anchor)), tk = todayKey();
-  var html = "";
-  var shown = 0;
-  for (var i = 0; i < 14; i++){
-    var d = addDays(start, i), k = dateKey(d);
-    var list = itemsOn(k).sort(function(a,b){ return (a.time==null?9999:a.time) - (b.time==null?9999:b.time); });
-    if (!list.length) continue;
-    shown += list.length;
-    html += '<div class="ag-day' + (k===tk ? " today" : "") + '">' + daysName(d) + ' ' + d.getDate() + ' ' + monName(d).slice(0,3).toUpperCase() +
-      (k===tk ? '<span class="ag-sub">&#183; today</span>' : '') + '</div>';
-    html += list.map(rowHTML).join("");
-  }
-  if (!shown){
-    html += deerEmpty("Nothing on the agenda for these two weeks.");
-  }
-  $("view").innerHTML = html;
-  wireItems(".trow");
-}
-
 function rowHTML(it){
   var isTask = it.type === "task";
   var col = evtColor(it);
@@ -1527,7 +1592,9 @@ function renderLists(){
   if (lists.length){
     html += lists.map(function(l){
       var done = l.items.filter(function(i){ return i.done; }).length;
-      var preview = l.items.slice(0,3).map(function(i){
+      /* un-ticked items first on the preview card too */
+      var ordered = l.items.slice().sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+      var preview = ordered.slice(0,3).map(function(i){
         return '<div class="lc-item' + (i.done ? " done" : "") + '">' + (l.mode === "check" ? '<span class="bx"></span>' : "") + esc(i.text) + '</div>';
       }).join("");
       var more = l.items.length > 3 ? '<div class="lc-item">+ ' + (l.items.length - 3) + ' more</div>' : "";
@@ -2038,7 +2105,9 @@ $("noteCopy").addEventListener("click", function(){
 var listEditId = null, listMode = "check", listItems = [];
 function listCardHTML(l){
   var done = l.items.filter(function(i){ return i.done; }).length;
-  var preview = l.items.slice(0,3).map(function(i){
+  /* show un-ticked items first, ticked ones at the bottom */
+  var ordered = l.items.slice().sort(function(a, b){ return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+  var preview = ordered.slice(0,3).map(function(i){
     return '<div class="lc-item' + (i.done ? " done" : "") + '">' + (l.mode === "check" ? '<span class="bx"></span>' : "") + esc(i.text) + '</div>';
   }).join("");
   var more = l.items.length > 3 ? '<div class="lc-item">+ ' + (l.items.length - 3) + ' more</div>' : "";
@@ -2067,10 +2136,16 @@ function syncItems(){
   }
 }
 function renderListItems(){
-  $("lItems").innerHTML = listItems.map(function(it, idx){
+  /* ticked items sink to the bottom (original order kept within each group) */
+  var order = listItems.map(function(it, idx){ return idx; });
+  if (listMode === "check") order.sort(function(a, b){
+    return (listItems[a].done ? 1 : 0) - (listItems[b].done ? 1 : 0);
+  });
+  $("lItems").innerHTML = order.map(function(idx){
+    var it = listItems[idx];
     return '<div class="itemrow">' +
       (listMode === "check" ? '<button class="tickmini' + (it.done ? " on" : "") + '" data-idx="' + idx + '">' + icon("check") + '</button>' : '') +
-      '<input class="fin" data-item="' + idx + '" type="text" value="' + esc(it.text) + '" placeholder="Item">' +
+      '<input class="fin' + (it.done ? " done" : "") + '" data-item="' + idx + '" type="text" value="' + esc(it.text) + '" placeholder="Item">' +
       '<button class="xrow" data-del="' + idx + '" aria-label="Remove item">' + icon("trash") + '</button></div>';
   }).join("");
   var ts = document.querySelectorAll("#lItems [data-idx]");
@@ -2406,7 +2481,6 @@ if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App
 function openCalendar(v){
   view = v;
   if (v === "day") anchor = parseKey(selDay);
-  if (v === "agenda") anchor = new Date();
   settings.calView = v; saveSettings();
   closeSheet("drawerWrap");
   render();
@@ -2417,14 +2491,15 @@ function paintDrawer(){
   $("d3Day").classList.toggle("on", view === "3");
   $("dWeek").classList.toggle("on", view === "week");
   $("dMonth").classList.toggle("on", view === "month");
-  $("dAgenda").classList.toggle("on", view === "agenda");
+  $("dAgenda").classList.toggle("on", !currentPage());
 }
 $("menuBtn").addEventListener("click", function(){ paintDrawer(); $("drawerWrap").classList.add("open"); });
 $("dToday").addEventListener("click", function(){ selDay = todayKey(); openCalendar("day"); });
 $("d3Day").addEventListener("click", function(){ anchor = parseKey(selDay); openCalendar("3"); });
 $("dWeek").addEventListener("click", function(){ anchor = parseKey(selDay); openCalendar("week"); });
 $("dMonth").addEventListener("click", function(){ openCalendar("month"); });
-$("dAgenda").addEventListener("click", function(){ openCalendar("agenda"); });
+/* Agenda tile: back to the home screen (the everything-listed agenda page) */
+$("dAgenda").addEventListener("click", function(){ closeSheet("drawerWrap"); if (currentPage()) goBack(); });
 $("dNotes").addEventListener("click", function(){ closeSheet("drawerWrap"); openPage("notes"); });
 $("dLists").addEventListener("click", function(){ closeSheet("drawerWrap"); openPage("lists"); });
 $("dVoice").addEventListener("click", function(){ closeSheet("drawerWrap"); openPage("voice"); });
@@ -2447,8 +2522,16 @@ function openSettings(){
   $("vSw").classList.toggle("on", settings.evening);
   $("oSw").classList.toggle("on", settings.organise);
   $("nudgeSel").value = settings.nudges;
+  $("fontHeadSel").value = settings.fontHead;
+  $("fontBodySel").value = settings.fontBody;
   paintNotifStat();
 }
+$("fontHeadSel").addEventListener("change", function(){
+  settings.fontHead = this.value; saveSettings(); applyFonts();
+});
+$("fontBodySel").addEventListener("change", function(){
+  settings.fontBody = this.value; saveSettings(); applyFonts();
+});
 $("themeSeg").addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return;
   settings.theme = b.getAttribute("data-th"); saveSettings(); applyTheme(); openSettings();
@@ -2503,7 +2586,11 @@ function paintSetup(){
   for (var j=0;j<dots.length;j++) dots[j].classList.toggle("on", +dots[j].getAttribute("data-d") <= suStep);
   $("suBack").style.display = suStep > 1 ? "flex" : "none";
   $("suNext").textContent = suStep === 3 ? "Let\u2019s go" : "Next";
-  if (suStep === 1) $("suSwatches").innerHTML = swatchHTML(settings.accent);
+  if (suStep === 1){
+    $("suSwatches").innerHTML = swatchHTML(settings.accent);
+    $("suFontHead").value = settings.fontHead;
+    $("suFontBody").value = settings.fontBody;
+  }
   if (suStep === 2){
     $("suMTime").value = settings.morningTime; $("suVTime").value = settings.eveningTime;
     $("suMSw").classList.toggle("on", settings.morning); $("suVSw").classList.toggle("on", settings.evening);
@@ -2524,6 +2611,12 @@ for (var ti=0; ti<thBtns.length; ti++){
 $("suSwatches").addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return;
   settings.accent = b.getAttribute("data-c"); saveSettings(); applyTheme(); paintSetup();
+});
+$("suFontHead").addEventListener("change", function(){
+  settings.fontHead = this.value; saveSettings(); applyFonts();
+});
+$("suFontBody").addEventListener("change", function(){
+  settings.fontBody = this.value; saveSettings(); applyFonts();
 });
 $("suMSw").addEventListener("click", function(){ settings.morning = !settings.morning; paintSetup(); });
 $("suVSw").addEventListener("click", function(){ settings.evening = !settings.evening; paintSetup(); });
@@ -2547,7 +2640,6 @@ for (var vi=0; vi<segBtns.length; vi++){
     b.addEventListener("click", function(){
       view = b.getAttribute("data-v");
       if (view === "day") anchor = parseKey(selDay);
-      if (view === "agenda") anchor = new Date();
       settings.calView = view; saveSettings();
       render();
     });
