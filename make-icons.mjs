@@ -1,14 +1,34 @@
-/* Generates www/icon-{180,192,512}.png for the PWA from vector.png.
+/* Generates www/icon-{180,192,512}.png for the PWA from the pixel deer logo.
    No dependencies: decodes the source PNG (RGBA, 8-bit, any filters) and
-   re-encodes with zlib. Pixel-art safe: nearest-neighbour scaling. */
+   re-encodes with zlib. Pixel-art safe: nearest-neighbour scaling.
+   The logo is embedded as base64 (binaries can't be pushed through the
+   GitHub API safely), written to logo.png, then used as the icon source. */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)));
-const SRC = path.join(root, 'vector.png');
 const OUT_DIRS = [root, path.join(root, 'www')]; /* root serves GitHub Pages, www/ is the Capacitor webDir */
+
+/* the pixel deer (112x112 RGBA) */
+const LOGO_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAAAAXNSR0IB2cksfwAAAARnQU1BAACxjwv8YQUAAAAgY0hSTQAAeiYA' +
+  'AICEAAD6AAAAgOgAAHUwAADqYAAAOpgAABdwnLpRPAAAAAZiS0dEABUAUACBp0A+iwAAAAlwSFlzAAAOwwAADsMBx2+oZAAAAAd0' +
+  'SU1FB+oMCxYPDYh4R/QAAAFhSURBVHja7d3BjcIwEEDRgKiB6qiAgqiA6mgC7lYO1mA7Hue942rZA1+OJ3Gk3TYAAAAgjYuvoM79' +
+  '8fqWP/u8n4d/f1dpchNQQAQk7LbSYFE7VEQ/ZwUiIAIKyDxSP4nZezpSo2ZomfXJixXoEoqACEiyISY6sERleTpjBbqEIiBr7YG1' +
+  '+13mUwQrEAEFZK09cPS9mj3RChQQARFQQEyhfSdTT12sQAERkGx7YKs90R5oBQqIgAiIgAIiIAIioIAIiIACklSa04gsRp+aWIEu' +
+  'oQiIgIYYQ0zKocYKdAlFQAQUEAEREAEFREAEREABERABEVBAJjXtP4AsT7JrTvKjp98t3xLwWiECCoiAnHyIOXJgaj3YWIEIKCD2' +
+  'wFlufns9SNj7Pa/WI6CACMjJb+RH32xHTz/Kz+39nZaDjRXoEoqArL8H9hTdS2d44C3gH4NUz9c8XELtgQiIgAAAAADL+AG0uGDC' +
+  'dF44nAAAAABJRU5ErkJggg==';
+
+/* write the logo into the repo (root + www) so it is versioned like the icons */
+const logoBytes = Buffer.from(LOGO_B64, 'base64');
+for (const dir of OUT_DIRS) fs.writeFileSync(path.join(dir, 'logo.png'), logoBytes);
+const SRC = path.join(root, 'logo.png');
+
+/* default accent green: launcher/PWA icons always match the app's default look */
+const ACCENT = [0x3d, 0x7a, 0x4f];
 
 /* ---- decode PNG ---- */
 function decodePng(file) {
@@ -116,7 +136,7 @@ for (const n of [180, 192, 512]) {
       const sx = minX + Math.min(img.width - 1, Math.floor((x + 0.5) / scale));
       const si = (sy * img.width + sx) * img.bpp;
       const di = ((dy + y) * n + (dx + x)) * 4;
-      out[di] = img.px[si]; out[di + 1] = img.px[si + 1]; out[di + 2] = img.px[si + 2];
+      out[di] = ACCENT[0]; out[di + 1] = ACCENT[1]; out[di + 2] = ACCENT[2];
       out[di + 3] = img.bpp === 4 ? img.px[si + 3] : 255;
     }
   }
