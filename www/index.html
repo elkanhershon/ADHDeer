@@ -894,6 +894,7 @@
         </select>
       </div>
       <div id="notifStat"></div>
+      <button id="battFixBtn" class="btn" style="display:none; margin-top:8px; padding:8px 14px;">Allow background activity &#8212; fix reminders</button>
     </div>
 
     <div class="frow">
@@ -2683,7 +2684,25 @@ async function ensureNotifPermission(){
   } catch(e){ return null; }
 }
 /* visible state for the Settings status line, so failures are never silent */
-var notifState = { count: 0, err: null, exactPerm: null, pending: null, next: null };
+var notifState = { count: 0, err: null, exactPerm: null, pending: null, next: null, batt: null };
+/* battery-optimization exemption (some phones, e.g. ColorOS, block scheduled alarms
+   and their own "Always allow" toggle misbehaves — the system dialog works instead) */
+function capBatt(){
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BattFix) || null;
+}
+async function checkBatt(){
+  var B = capBatt();
+  if (!B){ notifState.batt = null; paintBattBtn(); return; }
+  try {
+    var st = await B.status();
+    notifState.batt = st && st.ignoring ? "ignoring" : "restricted";
+  } catch(e){ notifState.batt = null; }
+  paintBattBtn();
+}
+function paintBattBtn(){
+  var el = $("battFixBtn");
+  if (el) el.style.display = (notifState.batt === "restricted") ? "" : "none";
+}
 function fmtNext(at){
   var d = new Date(at), now = new Date();
   var hm = pad(d.getHours()) + ":" + pad(d.getMinutes());
@@ -2711,11 +2730,14 @@ function paintNotifStat(){
   if (notifState.exactPerm && notifState.exactPerm !== "granted"){
     s += '<br><span class="warn">For exact times, allow &#8220;Alarms &amp; reminders&#8221; for ADHDeer: Android Settings \u2192 Apps \u2192 ADHDeer \u2192 Alarms &amp; reminders.</span>';
   }
+  if (notifState.batt === "restricted"){
+    s += '<br><span class="warn">Background activity is restricted \u2014 reminders may not fire. Tap the button below to allow it.</span>';
+  }
   el.innerHTML = s;
 }
 async function scheduleNotifications(){
   var P = await ensureNotifPermission();
-  if (!P){ notifState = { count: 0, err: null, exactPerm: notifState.exactPerm }; paintNotifStat(); return; }
+  if (!P){ notifState = { count: 0, err: null, exactPerm: notifState.exactPerm, batt: notifState.batt }; paintNotifStat(); return; }
   try {
     try {
       var st = await P.checkPermissions();
@@ -2842,10 +2864,25 @@ render();
 syncPages();
 firstRunPermission();
 scheduleNotifications();
+checkBatt();
 if (!settings.setupDone) openSetup(1);
 
+/* battery-optimization fix button: fires the system dialog whose "Allow" sticks,
+   even on phones (ColorOS etc.) where the battery-settings radio does not */
+$("battFixBtn").addEventListener("click", async function(){
+  var B = capBatt();
+  if (!B){ toast("This fix only applies in the installed app."); return; }
+  try {
+    await B.request();
+    toast("If you tapped Allow, reminders should now fire.");
+    await checkBatt();
+  } catch(e){
+    toast("Could not open the setting \u2014 " + (e && e.message ? e.message : "unknown error"));
+  }
+});
+
 document.addEventListener("visibilitychange", function(){
-  if (!document.hidden){ applyTheme(); render(); scheduleNotifications(); }
+  if (!document.hidden){ applyTheme(); render(); scheduleNotifications(); checkBatt(); }
 });
 
 /* hosted web app (adhdeer.app): cache for offline use, so it installs from Safari

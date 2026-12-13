@@ -40,9 +40,12 @@
          it must be declared here or the request silently fails. SCHEDULE_EXACT_ALARM covers
          Android 12 (granted by default), USE_EXACT_ALARM covers Android 13+ so reminders fire
          at the exact minute without the user hunting for the "Alarms & reminders" switch.
-         RECEIVE_BOOT_COMPLETED lets the plugin re-schedule everything after a reboot. -->
+         RECEIVE_BOOT_COMPLETED lets the plugin re-schedule everything after a reboot.
+         REQUEST_IGNORE_BATTERY_OPTIMIZATIONS lets the app open the system "always run in the
+         background?" dialog directly — on ColorOS the battery-settings radio can fail to stick. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 </manifest>
